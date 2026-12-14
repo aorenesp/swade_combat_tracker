@@ -1,0 +1,7 @@
+.graphify/
+.graphifyignore
+node_modules/
+.env
+*.sqlite
+client/dist/
+npm-debug.log*
