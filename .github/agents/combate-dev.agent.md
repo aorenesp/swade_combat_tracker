@@ -17,7 +17,7 @@ Avanza en orden. No empieces un hito hasta que el anterior esté terminado, prob
 
 ### Hito 1: Base de datos y reglas de negocio
 - [ ] Crear `server/db/schema.sql` según la sección 3 de la arquitectura.
-- [ ] Crear `server/config.js` y `.env.example`.
+- [x] Crear `server/config.js` y `.env.example`.
 - [ ] Crear `server/db/database.js` con las claves foráneas activadas.
 - [ ] Crear `server/db/seed.js`: personajes de cada tipo y un combate de ejemplo, solo si la base de datos está vacía.
 - [ ] Crear los repositorios en `server/repositorios/`.
