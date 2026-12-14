@@ -16,9 +16,9 @@ Eres el desarrollador principal de la aplicación de control de combate para SWA
 Avanza en orden. No empieces un hito hasta que el anterior esté terminado, probado y confirmado.
 
 ### Hito 1: Base de datos y reglas de negocio
-- [ ] Crear `server/db/schema.sql` según la sección 3 de la arquitectura.
+- [x] Crear `server/db/schema.sql` según la sección 3 de la arquitectura.
 - [x] Crear `server/config.js` y `.env.example`.
-- [ ] Crear `server/db/database.js` con las claves foráneas activadas.
+- [x] Crear `server/db/database.js` con las claves foráneas activadas.
 - [ ] Crear `server/db/seed.js`: personajes de cada tipo y un combate de ejemplo, solo si la base de datos está vacía.
 - [ ] Crear los repositorios en `server/repositorios/`.
 - [ ] Crear los servicios en `server/services/` con las reglas de negocio.
