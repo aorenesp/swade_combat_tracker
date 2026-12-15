@@ -51,9 +51,9 @@ Avanza en orden. No empieces un hito hasta que el anterior esté terminado, prob
 
 ### Hito 5: Combates
 
-- [ ] Listado de combates guardados.
-- [ ] Creación de combate: pedir el nombre y abrir su vista.
-- [ ] Renombrar y borrar combate, con confirmación.
+- [x] Listado de combates guardados.
+- [x] Creación de combate: pedir el nombre y abrir su vista.
+- [x] Renombrar y borrar combate, con confirmación.
 
 ### Hito 6: Vista del combate
 
