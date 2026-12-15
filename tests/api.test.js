@@ -70,6 +70,22 @@ it('agrega replicas, permite renombrarlas e impide duplicar un comodin', async (
     .toMatchObject({ codigo: 'COMODIN_DUPLICADO' });
 });
 
+it('crea grupos, agrega replicas y borra solo los miembros del grupo', async () => {
+  const combate = await pedir('POST', '/combates', 201, { nombre: 'Encuentro' });
+  const personaje = await pedir('POST', '/personajes', 201, { nombre: 'Guardia', tipo: 'extra' });
+  const ruta = `/combates/${combate.id}`;
+  const [suelto] = await pedir('POST', `${ruta}/participantes`, 201, { personajeId: personaje.id });
+  const grupo = await pedir('POST', `${ruta}/grupos`, 201, { nombre: 'Guardias' });
+  const miembros = await pedir('POST', `/grupos/${grupo.id}/participantes`, 201, {
+    personajeId: personaje.id, cantidad: 2,
+  });
+  expect(miembros.map(({ grupo_id, numero }) => [grupo_id, numero]))
+    .toEqual([[grupo.id, 2], [grupo.id, 3]]);
+  await pedir('DELETE', `/grupos/${grupo.id}`, 200);
+  expect(await pedir('GET', ruta, 200)).toMatchObject({ grupos: [], participantes: [suelto] });
+  await pedir('POST', `/grupos/${grupo.id}/participantes`, 404, { personajeId: personaje.id });
+});
+
 it('devuelve errores JSON de validacion', async () => {
   await pedir('GET', '/personajes/invalido', 400);
   await pedir('POST', '/personajes', 400, { tipo: 'extra' });

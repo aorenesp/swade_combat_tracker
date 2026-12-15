@@ -4,9 +4,11 @@ import { crearRepositorioGrupos } from './repositorios/grupos.js';
 import { crearRepositorioParticipantes } from './repositorios/participantes.js';
 import { crearRepositorioPersonajes } from './repositorios/personajes.js';
 import { crearServicioCombates } from './services/combates.js';
+import { crearServicioGrupos } from './services/grupos.js';
 import { crearServicioParticipantes } from './services/participantes.js';
 import { crearServicioPersonajes } from './services/personajes.js';
 import { rutasCombates } from './routes/combates.js';
+import { rutasGrupos } from './routes/grupos.js';
 import { rutasParticipantes } from './routes/participantes.js';
 import { rutasPersonajes } from './routes/personajes.js';
 import { responderError } from './routes/comunes.js';
@@ -23,7 +25,9 @@ export function crearApp(db) {
   };
   app.use('/api/personajes', rutasPersonajes(crearServicioPersonajes(repositorios)));
   app.use('/api/combates', rutasCombates(crearServicioCombates(repositorios)));
-  app.use('/api', rutasParticipantes(crearServicioParticipantes(repositorios)));
+  const participantes = crearServicioParticipantes(repositorios);
+  app.use('/api', rutasParticipantes(participantes));
+  app.use('/api', rutasGrupos(crearServicioGrupos(repositorios), participantes));
 
   app.use('/api', (req, res) => {
     res.status(404).json({ codigo: 'NO_ENCONTRADO', mensaje: 'Ruta no encontrada.' });
