@@ -40,6 +40,26 @@ function pulsar(vista, texto) {
 }
 
 describe("Formulario de personaje", () => {
+  it("muestra la imagen guardada al abrir la ficha", () => {
+    const vista = montarFormulario({ personaje });
+    expect(vista.get("img").attributes("src")).toBe(personaje.imagen_url);
+  });
+
+  it("actualiza la vista previa al editar la URL y se recupera de una imagen rota", async () => {
+    const vista = montarFormulario();
+    const campoImagen = vista.findAll("input")[2];
+    const url = "https://example.test/retrato.png";
+    expect(vista.find("img").exists()).toBe(false);
+    await campoImagen.setValue(` ${url} `);
+    expect(vista.get("img").attributes("src")).toBe(url);
+    await vista.get("img").trigger("error");
+    expect(vista.get('[role="status"]').text()).toBe("No se pudo cargar la imagen.");
+    await campoImagen.setValue(personaje.imagen_url);
+    expect(vista.get("img").attributes("src")).toBe(personaje.imagen_url);
+    await campoImagen.setValue("");
+    expect(vista.find("img").exists()).toBe(false);
+  });
+
   it("no envía el alta sin los campos obligatorios y normaliza la imagen vacía", async () => {
     const vista = montarFormulario();
     const campos = vista.findAll("input");
