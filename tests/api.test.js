@@ -71,3 +71,25 @@ it('rechaza borrar un personaje en uso e informa de sus combates', async () => {
   const error = await pedir('DELETE', `/personajes/${personaje.id}`, 409);
   expect(error.combates).toEqual([{ id: Number(combate.lastInsertRowid), nombre: 'Encuentro' }]);
 });
+
+it('gestiona combates y devuelve el detalle con grupos, participantes y estados', async () => {
+  const combate = await pedir('POST', '/combates', 201, { nombre: 'Encuentro' });
+  const ruta = `/combates/${combate.id}`;
+  const personaje = await pedir('POST', '/personajes', 201, { nombre: 'Guardia', tipo: 'extra' });
+  const grupo = db.prepare('INSERT INTO grupo (combate_id, nombre) VALUES (?, ?)')
+    .run(combate.id, 'Guardias');
+  const participante = db.prepare('INSERT INTO participante (combate_id, personaje_id, grupo_id) VALUES (?, ?, ?)')
+    .run(combate.id, personaje.id, grupo.lastInsertRowid);
+  db.prepare('INSERT INTO participante_estado (participante_id, estado, valor) VALUES (?, ?, ?)')
+    .run(participante.lastInsertRowid, 'herido', 0);
+
+  expect(await pedir('GET', '/combates', 200)).toEqual([combate]);
+  expect(await pedir('GET', ruta, 200)).toMatchObject({
+    grupos: [{ nombre: 'Guardias' }],
+    participantes: [{ grupo_id: Number(grupo.lastInsertRowid), estados: [{ estado: 'herido', valor: 0 }] }],
+  });
+  await pedir('PUT', ruta, 400, { nombre: '' });
+  expect(await pedir('PUT', ruta, 200, { nombre: 'Puerto' })).toMatchObject({ nombre: 'Puerto' });
+  await pedir('DELETE', ruta, 200);
+  await pedir('GET', ruta, 404);
+});
