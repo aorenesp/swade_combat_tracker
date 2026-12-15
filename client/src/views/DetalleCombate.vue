@@ -6,6 +6,7 @@ import { VBtn } from "vuetify/components/VBtn";
 import { VCard, VCardActions, VCardText } from "vuetify/components/VCard";
 import { VDialog } from "vuetify/components/VDialog";
 import { VTextField } from "vuetify/components/VTextField";
+import TableroCombate from "../components/TableroCombate.vue";
 import { crearCombate, eliminarCombate, obtenerCombate, renombrarCombate } from "../api/combates.js";
 
 const props = defineProps({ id: String });
@@ -97,6 +98,7 @@ async function confirmar() {
         Borrar combate
       </VBtn>
     </div>
+    <TableroCombate :key="combate.id" :combate="combate" @actualizar="combate = $event" />
     <VDialog
       :model-value="dialogo !== null"
       :persistent="ocupado"

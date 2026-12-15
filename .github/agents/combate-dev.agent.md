@@ -57,12 +57,12 @@ Avanza en orden. No empieces un hito hasta que el anterior esté terminado, prob
 
 ### Hito 6: Vista del combate
 
-- [ ] Botón "+" para añadir personaje o grupo.
-- [ ] Añadir personaje: comodín directo, duplicables con cantidad.
-- [ ] Fichas de participantes sueltos con "-" para quitarlos y apertura en grande para cambiar estados.
-- [ ] Fichas de grupos con "+" y "-", y vista de grupo con scroll.
-- [ ] Selector de estados, incluido "Herido" con valor y "Espera".
-- [ ] Tests de la ficha de participante y del selector de estados.
+- [x] Botón "+" para añadir personaje o grupo.
+- [x] Añadir personaje: comodín directo, duplicables con cantidad.
+- [x] Fichas de participantes sueltos con "-" para quitarlos y apertura en grande para cambiar estados.
+- [x] Fichas de grupos con "+" y "-", y vista de grupo con scroll.
+- [x] Selector de estados, incluido "Herido" con valor y "Espera".
+- [x] Tests de la ficha de participante y del selector de estados.
 
 ### Hito 7: Acceso y arranque
 
