@@ -1,0 +1,86 @@
+@base = http://localhost:3000/api
+@personajeId = 1
+@combateId = 1
+@grupoId = 1
+@participanteId = 1
+
+# Ajusta los IDs con las respuestas de las peticiones POST.
+# Ejecuta las peticiones DELETE al terminar de probar los recursos.
+
+### Listar personajes
+GET {{base}}/personajes
+
+### Crear personaje
+POST {{base}}/personajes
+Content-Type: application/json
+
+{"nombre":"Guardia de prueba","tipo":"extra"}
+
+### Consultar personaje
+GET {{base}}/personajes/{{personajeId}}
+
+### Editar personaje
+PUT {{base}}/personajes/{{personajeId}}
+Content-Type: application/json
+
+{"nombre":"Guardia veterano","tipo":"extra"}
+
+### Borrar personaje
+DELETE {{base}}/personajes/{{personajeId}}
+
+### Listar combates
+GET {{base}}/combates
+
+### Crear combate
+POST {{base}}/combates
+Content-Type: application/json
+
+{"nombre":"Encuentro de prueba"}
+
+### Consultar combate completo
+GET {{base}}/combates/{{combateId}}
+
+### Renombrar combate
+PUT {{base}}/combates/{{combateId}}
+Content-Type: application/json
+
+{"nombre":"Encuentro en el puerto"}
+
+### Borrar combate
+DELETE {{base}}/combates/{{combateId}}
+
+### Agregar participantes al combate
+POST {{base}}/combates/{{combateId}}/participantes
+Content-Type: application/json
+
+{"personajeId":{{personajeId}},"cantidad":2}
+
+### Cambiar nombre de una replica
+PATCH {{base}}/participantes/{{participanteId}}
+Content-Type: application/json
+
+{"nombre":"Bruma"}
+
+### Quitar participante
+DELETE {{base}}/participantes/{{participanteId}}
+
+### Crear grupo
+POST {{base}}/combates/{{combateId}}/grupos
+Content-Type: application/json
+
+{"nombre":"Guardias"}
+
+### Borrar grupo y sus miembros
+DELETE {{base}}/grupos/{{grupoId}}
+
+### Agregar participantes al grupo
+POST {{base}}/grupos/{{grupoId}}/participantes
+Content-Type: application/json
+
+{"personajeId":{{personajeId}},"cantidad":2}
+
+### Reemplazar estados
+PUT {{base}}/participantes/{{participanteId}}/estados
+Content-Type: application/json
+
+[{"estado":"herido","valor":-2},{"estado":"vulnerable"}]
