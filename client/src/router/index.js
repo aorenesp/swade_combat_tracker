@@ -2,6 +2,7 @@ import { createRouter, createWebHistory } from "vue-router";
 import Inicio from "../views/Inicio.vue";
 import DetallePersonaje from "../views/DetallePersonaje.vue";
 import DestinoProvisional from "../views/DestinoProvisional.vue";
+import Personajes from "../views/Personajes.vue";
 
 export const accesosInicio = [
   { path: "/combates", titulo: "Combates", icono: "mdi-format-list-bulleted" },
@@ -13,11 +14,11 @@ export default createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
     { path: "/", component: Inicio, props: { accesos: accesosInicio } },
-    ...accesosInicio.map(({ path, titulo }) => ({
-      path,
-      component: DestinoProvisional,
-      props: { titulo },
-    })),
+    ...accesosInicio
+      .filter(({ path }) => path !== "/personajes")
+      .map(({ path, titulo }) => ({ path, component: DestinoProvisional, props: { titulo } })),
+    { path: "/personajes", component: Personajes },
+    { path: "/personajes/nuevo", component: DetallePersonaje },
     { path: "/personajes/:id(\\d+)", component: DetallePersonaje, props: true },
     {
       path: "/:ruta(.*)*",

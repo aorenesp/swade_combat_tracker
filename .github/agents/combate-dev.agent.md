@@ -45,9 +45,9 @@ Avanza en orden. No empieces un hito hasta que el anterior esté terminado, prob
 
 ### Hito 4: Catálogo de personajes (CRUD)
 
-- [ ] Listado, creación, edición y borrado.
-- [ ] Borrado con confirmación y tratamiento del `409` (mostrar los combates afectados).
-- [ ] Tests de componentes clave.
+- [x] Listado, creación, edición y borrado.
+- [x] Borrado con confirmación y tratamiento del `409` (mostrar los combates afectados).
+- [x] Tests de componentes clave.
 
 ### Hito 5: Combates
 
