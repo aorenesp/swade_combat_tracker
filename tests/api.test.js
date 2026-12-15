@@ -1,0 +1,73 @@
+import { once } from 'node:events';
+import { readFileSync } from 'node:fs';
+import Database from 'better-sqlite3';
+import { afterEach, beforeEach, expect, it } from 'vitest';
+import { crearApp } from '../server/app.js';
+
+let db;
+let servidor;
+let base;
+
+beforeEach(async () => {
+  db = new Database(':memory:');
+  db.pragma('foreign_keys = ON');
+  db.exec(readFileSync(new URL('../server/db/schema.sql', import.meta.url), 'utf8'));
+  servidor = crearApp(db).listen(0, '127.0.0.1');
+  await once(servidor, 'listening');
+  base = `http://127.0.0.1:${servidor.address().port}/api`;
+});
+
+afterEach(async () => {
+  try {
+    if (servidor?.listening) {
+      const cerrado = once(servidor, 'close');
+      servidor.close();
+      await cerrado;
+    }
+  } finally {
+    db?.close();
+  }
+});
+
+async function pedir(metodo, ruta, estado, cuerpo) {
+  const respuesta = await fetch(`${base}${ruta}`, {
+    method: metodo,
+    ...(cuerpo === undefined ? {} : {
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(cuerpo),
+    }),
+  });
+  const datos = await respuesta.json();
+  expect(respuesta.status, JSON.stringify(datos)).toBe(estado);
+  return datos;
+}
+
+it('crea, lista, consulta, actualiza y borra personajes', async () => {
+  const personaje = await pedir('POST', '/personajes', 201, { nombre: 'Guardia', tipo: 'extra' });
+  const ruta = `/personajes/${personaje.id}`;
+  expect(await pedir('GET', '/personajes', 200)).toEqual([personaje]);
+  expect(await pedir('GET', ruta, 200)).toEqual(personaje);
+  expect(await pedir('PUT', ruta, 200, { nombre: 'Vigia', tipo: 'secuaz' }))
+    .toMatchObject({ nombre: 'Vigia', tipo: 'secuaz' });
+  await pedir('DELETE', ruta, 200);
+  await pedir('GET', ruta, 404);
+});
+
+it('devuelve errores JSON de validacion', async () => {
+  await pedir('GET', '/personajes/invalido', 400);
+  await pedir('POST', '/personajes', 400, { tipo: 'extra' });
+  const respuesta = await fetch(`${base}/personajes`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{',
+  });
+  expect(respuesta.status).toBe(400);
+  expect(await respuesta.json()).toMatchObject({ codigo: 'VALIDACION' });
+});
+
+it('rechaza borrar un personaje en uso e informa de sus combates', async () => {
+  const personaje = await pedir('POST', '/personajes', 201, { nombre: 'Guardia', tipo: 'extra' });
+  const combate = db.prepare('INSERT INTO combate (nombre) VALUES (?)').run('Encuentro');
+  db.prepare('INSERT INTO participante (combate_id, personaje_id) VALUES (?, ?)')
+    .run(combate.lastInsertRowid, personaje.id);
+  const error = await pedir('DELETE', `/personajes/${personaje.id}`, 409);
+  expect(error.combates).toEqual([{ id: Number(combate.lastInsertRowid), nombre: 'Encuentro' }]);
+});
