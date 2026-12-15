@@ -26,6 +26,7 @@ Avanza en orden. No empieces un hito hasta que el anterior esté terminado, prob
 - [x] Crear los servicios en `server/services/` con las reglas de negocio.
 - [x] Tests de las reglas: comodín único, réplicas numeradas, grupo único por combate, borrado restringido de personajes en combate, cascada al eliminar grupos.
 - [x] Probar que el servicio y la base de datos rechazan asignar un participante a un grupo de otro combate.
+- [x] Crear `server/index.js` y verificar que `npm run server` abre SQLite, aplica el esquema y carga los datos de ejemplo solo en una base vacía.
 - Criterio de terminado: `npm test` pasa y las reglas están cubiertas.
 
 ### Hito 2: API REST
