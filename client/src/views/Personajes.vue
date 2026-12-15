@@ -26,19 +26,32 @@ onMounted(cargar);
 </script>
 
 <template>
-  <VBtn to="/" prepend-icon="mdi-arrow-left" variant="text" min-height="44" class="mb-4">
+  <VBtn
+    to="/"
+    prepend-icon="mdi-arrow-left"
+    variant="text"
+    min-height="44"
+    class="mb-4"
+  >
     Volver al inicio
   </VBtn>
   <div class="d-flex flex-wrap align-center justify-space-between ga-3 mb-4">
     <h1 class="text-h5">Personajes</h1>
-    <VBtn to="/personajes/nuevo" prepend-icon="mdi-plus" color="primary" min-height="44">
+    <VBtn
+      to="/personajes/nuevo"
+      prepend-icon="mdi-plus"
+      color="primary"
+      min-height="44"
+    >
       Nuevo personaje
     </VBtn>
   </div>
   <p v-if="cargando" role="status">Cargando personajes...</p>
   <VAlert v-else-if="errorCarga" type="error">
     {{ errorCarga }}
-    <VBtn class="mt-2" variant="outlined" min-height="44" @click="cargar">Reintentar</VBtn>
+    <VBtn class="mt-2" variant="outlined" min-height="44" @click="cargar"
+      >Reintentar</VBtn
+    >
   </VAlert>
   <p v-else-if="!personajes.length">No hay personajes en el catálogo.</p>
   <VList v-else aria-label="Catálogo de personajes">

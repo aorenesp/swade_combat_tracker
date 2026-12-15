@@ -11,13 +11,21 @@ describe("Ficha de participante", () => {
     const vista = mount(FichaParticipante, {
       props: {
         nombre: "Corsario 2",
-        participante: { estados: [{ estado: "herido", valor: 0 }, { estado: "espera" }] },
+        participante: {
+          estados: [{ estado: "herido", valor: 0 }, { estado: "espera" }],
+        },
         personaje: { tipo: "extra", imagen_url: "/corsario.png" },
       },
-      global: { stubs: {
-        VAvatar: contenedor, VCard: contenedor, VCardText: contenedor, VChip: contenedor, VIcon: true,
-        VBtn: { template: "<button />" },
-      } },
+      global: {
+        stubs: {
+          VAvatar: contenedor,
+          VCard: contenedor,
+          VCardText: contenedor,
+          VChip: contenedor,
+          VIcon: true,
+          VBtn: { template: "<button />" },
+        },
+      },
     });
     expect(vista.get("img").attributes("src")).toBe("/corsario.png");
     expect(vista.text()).toContain("Extra");
@@ -37,27 +45,41 @@ describe("Ficha de participante", () => {
 describe("Selector de estados", () => {
   it("acumula estados, admite Herido de 0 a -3 y permite quitarlos todos", async () => {
     const vista = mount(SelectorEstados, {
-      props: { modelValue: [], "onUpdate:modelValue": estados => vista.setProps({ modelValue: estados }) },
-      global: { stubs: {
-        VCheckbox: {
-          props: ["modelValue", "label"],
-          template: `<input type="checkbox" :aria-label="label" :checked="modelValue" @change="$emit('update:modelValue', $event.target.checked)">`,
+      props: {
+        modelValue: [],
+        "onUpdate:modelValue": (estados) =>
+          vista.setProps({ modelValue: estados }),
+      },
+      global: {
+        stubs: {
+          VCheckbox: {
+            props: ["modelValue", "label"],
+            template: `<input type="checkbox" :aria-label="label" :checked="modelValue" @change="$emit('update:modelValue', $event.target.checked)">`,
+          },
+          VSelect: {
+            props: ["items", "modelValue", "label"],
+            template: `<select :aria-label="label" :value="modelValue" @change="$emit('update:modelValue', Number($event.target.value))"><option v-for="valor in items" :key="valor" :value="valor">{{ valor }}</option></select>`,
+          },
         },
-        VSelect: {
-          props: ["items", "modelValue", "label"],
-          template: `<select :aria-label="label" :value="modelValue" @change="$emit('update:modelValue', Number($event.target.value))"><option v-for="valor in items" :key="valor" :value="valor">{{ valor }}</option></select>`,
-        },
-      } },
+      },
     });
     const herido = vista.get('[aria-label="Herido"]');
     const espera = vista.get('[aria-label="Espera"]');
     await herido.setValue(true);
     expect(vista.props("modelValue")).toEqual([{ estado: "herido", valor: 0 }]);
     const valor = vista.get('[aria-label="Valor de Herido"]');
-    expect(valor.findAll("option").map(opcion => opcion.text())).toEqual(["0", "-1", "-2", "-3"]);
+    expect(valor.findAll("option").map((opcion) => opcion.text())).toEqual([
+      "0",
+      "-1",
+      "-2",
+      "-3",
+    ]);
     await valor.setValue("-3");
     await espera.setValue(true);
-    expect(vista.props("modelValue")).toEqual([{ estado: "herido", valor: -3 }, { estado: "espera" }]);
+    expect(vista.props("modelValue")).toEqual([
+      { estado: "herido", valor: -3 },
+      { estado: "espera" },
+    ]);
     await herido.setValue(false);
     expect(vista.props("modelValue")).toEqual([{ estado: "espera" }]);
     expect(vista.find("select").exists()).toBe(false);

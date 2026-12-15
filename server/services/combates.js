@@ -20,10 +20,12 @@ export function crearServicioCombates({ combates, grupos, participantes }) {
       return {
         ...combate,
         grupos: grupos.listarPorCombate(id),
-        participantes: participantes.listarPorCombate(id).map((participante) => ({
-          ...participante,
-          estados: participantes.listarEstados(participante.id),
-        })),
+        participantes: participantes
+          .listarPorCombate(id)
+          .map((participante) => ({
+            ...participante,
+            estados: participantes.listarEstados(participante.id),
+          })),
       };
     },
 

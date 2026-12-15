@@ -3,7 +3,11 @@ import { ref, watch } from "vue";
 import { useRouter } from "vue-router";
 import { VAlert } from "vuetify/components/VAlert";
 import { VBtn } from "vuetify/components/VBtn";
-import { actualizarPersonaje, crearPersonaje, obtenerPersonaje } from "../api/personajes.js";
+import {
+  actualizarPersonaje,
+  crearPersonaje,
+  obtenerPersonaje,
+} from "../api/personajes.js";
 import BorrarPersonaje from "../components/BorrarPersonaje.vue";
 import FormularioPersonaje from "../components/FormularioPersonaje.vue";
 
@@ -71,8 +75,22 @@ async function guardar(datos) {
   <p v-else-if="id && !personaje" role="status">Cargando personaje…</p>
   <template v-else>
     <h1 class="text-h5 mb-4">{{ personaje?.nombre ?? "Nuevo personaje" }}</h1>
-    <VAlert v-if="errorAlGuardar" type="error" class="mb-4">{{ errorAlGuardar }}</VAlert>
-    <FormularioPersonaje :key="id" :personaje="personaje" :guardando="guardando" @guardar="guardar" />
-    <BorrarPersonaje v-if="personaje" :key="personaje.id" :personaje="personaje" :deshabilitado="guardando" class="mt-4" @borrado="volver" />
+    <VAlert v-if="errorAlGuardar" type="error" class="mb-4">{{
+      errorAlGuardar
+    }}</VAlert>
+    <FormularioPersonaje
+      :key="id"
+      :personaje="personaje"
+      :guardando="guardando"
+      @guardar="guardar"
+    />
+    <BorrarPersonaje
+      v-if="personaje"
+      :key="personaje.id"
+      :personaje="personaje"
+      :deshabilitado="guardando"
+      class="mt-4"
+      @borrado="volver"
+    />
   </template>
 </template>

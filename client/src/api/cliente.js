@@ -24,9 +24,14 @@ export async function solicitarApi(ruta, { metodo = "GET", datos } = {}) {
 
   if (respuesta.status === 204) return null;
 
-  const esJson = respuesta.headers.get("content-type")?.includes("application/json");
-  const contenido = esJson ? await respuesta.json().catch(() => undefined) : undefined;
+  const esJson = respuesta.headers
+    .get("content-type")
+    ?.includes("application/json");
+  const contenido = esJson
+    ? await respuesta.json().catch(() => undefined)
+    : undefined;
   if (!respuesta.ok) throw new ErrorApi(respuesta, contenido);
-  if (contenido === undefined) throw new Error("El servidor devolvió una respuesta no válida.");
+  if (contenido === undefined)
+    throw new Error("El servidor devolvió una respuesta no válida.");
   return contenido;
 }

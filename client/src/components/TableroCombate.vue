@@ -7,7 +7,14 @@ import { VDialog } from "vuetify/components/VDialog";
 import { VSelect } from "vuetify/components/VSelect";
 import { VTextField } from "vuetify/components/VTextField";
 import { obtenerCombate } from "../api/combates.js";
-import { agregarParticipantes, crearGrupo, guardarEstados, quitarGrupo, quitarParticipante, renombrarReplica } from "../api/participantes.js";
+import {
+  agregarParticipantes,
+  crearGrupo,
+  guardarEstados,
+  quitarGrupo,
+  quitarParticipante,
+  renombrarReplica,
+} from "../api/participantes.js";
 import { listarPersonajes } from "../api/personajes.js";
 import FichaParticipante from "./FichaParticipante.vue";
 import SelectorEstados from "./SelectorEstados.vue";
@@ -28,17 +35,39 @@ const cantidad = ref(1);
 const nombreGrupo = ref("");
 const estados = ref([]);
 const nombreReplica = ref("");
-const porId = computed(() => new Map(catalogo.value.map(personaje => [personaje.id, personaje])));
-const sueltos = computed(() => props.combate.participantes.filter(participante => participante.grupo_id === null));
-const grupoActivo = computed(() => props.combate.grupos.find(grupo => grupo.id === grupoVisible.value));
+const porId = computed(
+  () => new Map(catalogo.value.map((personaje) => [personaje.id, personaje])),
+);
+const sueltos = computed(() =>
+  props.combate.participantes.filter(
+    (participante) => participante.grupo_id === null,
+  ),
+);
+const grupoActivo = computed(() =>
+  props.combate.grupos.find((grupo) => grupo.id === grupoVisible.value),
+);
 const seleccionado = computed(() => porId.value.get(personajeId.value));
-const duplicable = computed(() => seleccionado.value && seleccionado.value.tipo !== "comodin");
-const disponibles = computed(() => catalogo.value.filter(personaje => personaje.tipo !== "comodin" ||
-  !props.combate.participantes.some(participante => participante.personaje_id === personaje.id)));
+const duplicable = computed(
+  () => seleccionado.value && seleccionado.value.tipo !== "comodin",
+);
+const disponibles = computed(() =>
+  catalogo.value.filter(
+    (personaje) =>
+      personaje.tipo !== "comodin" ||
+      !props.combate.participantes.some(
+        (participante) => participante.personaje_id === personaje.id,
+      ),
+  ),
+);
 const puedeConfirmar = computed(() => {
   if (dialogo.value === "grupo") return Boolean(nombreGrupo.value.trim());
-  if (dialogo.value === "personaje") return seleccionado.value && (!duplicable.value ||
-    (Number.isSafeInteger(Number(cantidad.value)) && Number(cantidad.value) >= 1));
+  if (dialogo.value === "personaje")
+    return (
+      seleccionado.value &&
+      (!duplicable.value ||
+        (Number.isSafeInteger(Number(cantidad.value)) &&
+          Number(cantidad.value) >= 1))
+    );
   return Boolean(objetivo.value);
 });
 const titulos = {
@@ -51,12 +80,18 @@ const titulos = {
 };
 
 function nombreDe(participante) {
-  const base = porId.value.get(participante.personaje_id)?.nombre ?? "Personaje";
-  return participante.nombre ?? (participante.es_replica ? `${base} ${participante.numero}` : base);
+  const base =
+    porId.value.get(participante.personaje_id)?.nombre ?? "Personaje";
+  return (
+    participante.nombre ??
+    (participante.es_replica ? `${base} ${participante.numero}` : base)
+  );
 }
 
 function miembros(grupo) {
-  return props.combate.participantes.filter(participante => participante.grupo_id === grupo.id);
+  return props.combate.participantes.filter(
+    (participante) => participante.grupo_id === grupo.id,
+  );
 }
 
 async function cargarCatalogo() {
@@ -73,12 +108,14 @@ onMounted(cargarCatalogo);
 function abrir(accion, destino = null) {
   errorAccion.value = "";
   objetivo.value = destino;
-  grupoId.value = accion === "personaje" ? destino?.id ?? null : null;
+  grupoId.value = accion === "personaje" ? (destino?.id ?? null) : null;
   personajeId.value = null;
   cantidad.value = 1;
   nombreGrupo.value = "";
   if (accion === "ficha") {
-    estados.value = destino.estados.map(({ estado, valor }) => estado === "herido" ? { estado, valor } : { estado });
+    estados.value = destino.estados.map(({ estado, valor }) =>
+      estado === "herido" ? { estado, valor } : { estado },
+    );
     nombreReplica.value = destino.nombre ?? "";
   }
   dialogo.value = accion;
@@ -116,8 +153,12 @@ async function confirmar() {
   try {
     switch (dialogo.value) {
       case "personaje":
-        await agregarParticipantes({ combateId: props.combate.id, grupoId: grupoId.value,
-          personajeId: personajeId.value, cantidad: duplicable.value ? Number(cantidad.value) : 1 });
+        await agregarParticipantes({
+          combateId: props.combate.id,
+          grupoId: grupoId.value,
+          personajeId: personajeId.value,
+          cantidad: duplicable.value ? Number(cantidad.value) : 1,
+        });
         break;
       case "grupo":
         await crearGrupo(props.combate.id, nombreGrupo.value.trim());
@@ -146,79 +187,209 @@ async function confirmar() {
 <template>
   <section class="mt-6" aria-label="Participantes y grupos">
     <VAlert v-if="errorCatalogo" type="error" class="mb-3">
-      {{ errorCatalogo }} <VBtn min-height="44" @click="cargarCatalogo">Reintentar catálogo</VBtn>
+      {{ errorCatalogo }}
+      <VBtn min-height="44" @click="cargarCatalogo">Reintentar catálogo</VBtn>
     </VAlert>
     <VAlert v-if="errorActualizacion" type="error" class="mb-3">
-      {{ errorActualizacion }} <VBtn min-height="44" @click="actualizar">Actualizar combate</VBtn>
+      {{ errorActualizacion }}
+      <VBtn min-height="44" @click="actualizar">Actualizar combate</VBtn>
     </VAlert>
     <div class="d-flex align-center justify-space-between mb-3">
       <h2 class="text-h6">Tablero</h2>
-      <VBtn icon="mdi-plus" color="primary" aria-label="Añadir al combate" :disabled="ocupado" @click="abrir('elegir')" />
+      <VBtn
+        icon="mdi-plus"
+        color="primary"
+        aria-label="Añadir al combate"
+        :disabled="ocupado"
+        @click="abrir('elegir')"
+      />
     </div>
     <h2 class="text-h6">Participantes</h2>
     <p v-if="!sueltos.length">No hay participantes sueltos.</p>
     <div v-else class="d-flex flex-column ga-2 mt-2">
-      <FichaParticipante v-for="participante in sueltos" :key="participante.id" :participante="participante"
-        :nombre="nombreDe(participante)" :personaje="porId.get(participante.personaje_id)" :deshabilitado="ocupado"
-        @abrir="abrir('ficha', participante)" @quitar="abrir('quitarParticipante', participante)" />
+      <FichaParticipante
+        v-for="participante in sueltos"
+        :key="participante.id"
+        :participante="participante"
+        :nombre="nombreDe(participante)"
+        :personaje="porId.get(participante.personaje_id)"
+        :deshabilitado="ocupado"
+        @abrir="abrir('ficha', participante)"
+        @quitar="abrir('quitarParticipante', participante)"
+      />
     </div>
     <h2 class="text-h6 mt-4">Grupos</h2>
     <p v-if="!combate.grupos.length">No hay grupos.</p>
     <div v-else class="d-flex flex-column ga-2 mt-2">
       <VCard v-for="grupo in combate.grupos" :key="grupo.id" variant="outlined">
         <VCardActions class="flex-wrap">
-          <button type="button" class="grupo-nombre text-start me-auto" :disabled="ocupado" @click="grupoVisible = grupo.id">{{ grupo.nombre }} ({{ miembros(grupo).length }})</button>
-          <VBtn icon="mdi-plus" size="44" :disabled="ocupado" :aria-label="`Añadir a ${grupo.nombre}`" @click="abrir('personaje', grupo)" />
-          <VBtn icon="mdi-minus" size="44" :disabled="ocupado" :aria-label="`Borrar ${grupo.nombre}`" @click="abrir('quitarGrupo', grupo)" />
+          <button
+            type="button"
+            class="grupo-nombre text-start me-auto"
+            :disabled="ocupado"
+            @click="grupoVisible = grupo.id"
+          >
+            {{ grupo.nombre }} ({{ miembros(grupo).length }})
+          </button>
+          <VBtn
+            icon="mdi-plus"
+            size="44"
+            :disabled="ocupado"
+            :aria-label="`Añadir a ${grupo.nombre}`"
+            @click="abrir('personaje', grupo)"
+          />
+          <VBtn
+            icon="mdi-minus"
+            size="44"
+            :disabled="ocupado"
+            :aria-label="`Borrar ${grupo.nombre}`"
+            @click="abrir('quitarGrupo', grupo)"
+          />
         </VCardActions>
       </VCard>
     </div>
-    <VDialog :model-value="Boolean(grupoActivo) && !dialogo" scrollable max-width="600" aria-label="Miembros del grupo" @update:model-value="!$event && (grupoVisible = null)">
+    <VDialog
+      :model-value="Boolean(grupoActivo) && !dialogo"
+      scrollable
+      max-width="600"
+      aria-label="Miembros del grupo"
+      @update:model-value="!$event && (grupoVisible = null)"
+    >
       <VCard v-if="grupoActivo" :title="grupoActivo.nombre">
         <VCardText>
           <p v-if="!miembros(grupoActivo).length">El grupo está vacío.</p>
           <div v-else class="d-flex flex-column ga-2">
-            <FichaParticipante v-for="participante in miembros(grupoActivo)" :key="participante.id" :participante="participante"
-              :nombre="nombreDe(participante)" :personaje="porId.get(participante.personaje_id)" :deshabilitado="ocupado"
-              @abrir="abrir('ficha', participante)" @quitar="abrir('quitarParticipante', participante)" />
+            <FichaParticipante
+              v-for="participante in miembros(grupoActivo)"
+              :key="participante.id"
+              :participante="participante"
+              :nombre="nombreDe(participante)"
+              :personaje="porId.get(participante.personaje_id)"
+              :deshabilitado="ocupado"
+              @abrir="abrir('ficha', participante)"
+              @quitar="abrir('quitarParticipante', participante)"
+            />
           </div>
         </VCardText>
         <VCardActions>
-          <VBtn icon="mdi-plus" aria-label="Añadir personaje al grupo" @click="abrir('personaje', grupoActivo)" />
+          <VBtn
+            icon="mdi-plus"
+            aria-label="Añadir personaje al grupo"
+            @click="abrir('personaje', grupoActivo)"
+          />
           <VBtn min-height="44" @click="grupoVisible = null">Cerrar grupo</VBtn>
         </VCardActions>
       </VCard>
     </VDialog>
-    <VDialog :model-value="Boolean(dialogo)" :persistent="ocupado" :aria-label="titulos[dialogo]" max-width="480" @update:model-value="!$event && (dialogo = null)">
-      <VCard v-if="dialogo" :title="dialogo === 'ficha' ? nombreDe(objetivo) : titulos[dialogo]" class="text-break">
+    <VDialog
+      :model-value="Boolean(dialogo)"
+      :persistent="ocupado"
+      :aria-label="titulos[dialogo]"
+      max-width="480"
+      @update:model-value="!$event && (dialogo = null)"
+    >
+      <VCard
+        v-if="dialogo"
+        :title="dialogo === 'ficha' ? nombreDe(objetivo) : titulos[dialogo]"
+        class="text-break"
+      >
         <VCardActions v-if="dialogo === 'elegir'" class="flex-wrap">
           <VBtn min-height="44" @click="abrir('personaje')">Personaje</VBtn>
           <VBtn min-height="44" @click="abrir('grupo')">Grupo</VBtn>
           <VBtn min-height="44" @click="dialogo = null">Cancelar</VBtn>
         </VCardActions>
-        <form v-else class="d-flex flex-column formulario-dialogo" @submit.prevent="confirmar">
+        <form
+          v-else
+          class="d-flex flex-column formulario-dialogo"
+          @submit.prevent="confirmar"
+        >
           <VCardText class="overflow-y-auto">
             <template v-if="dialogo === 'ficha'">
-              <img v-if="porId.get(objetivo.personaje_id)?.imagen_url" :src="porId.get(objetivo.personaje_id).imagen_url" :alt="`Imagen de ${nombreDe(objetivo)}`" class="retrato-grande d-block mb-3" referrerpolicy="no-referrer" />
+              <img
+                v-if="porId.get(objetivo.personaje_id)?.imagen_url"
+                :src="porId.get(objetivo.personaje_id).imagen_url"
+                :alt="`Imagen de ${nombreDe(objetivo)}`"
+                class="retrato-grande d-block mb-3"
+                referrerpolicy="no-referrer"
+              />
               <template v-if="objetivo.es_replica">
-                <VTextField v-model="nombreReplica" label="Nombre propio (opcional)" :disabled="ocupado" />
-                <VBtn type="button" min-height="44" variant="tonal" class="mb-3" :disabled="ocupado || !nombreReplica.trim() || nombreReplica.trim() === objetivo.nombre" @click="guardarNombre">Guardar nombre</VBtn>
+                <VTextField
+                  v-model="nombreReplica"
+                  label="Nombre propio (opcional)"
+                  :disabled="ocupado"
+                />
+                <VBtn
+                  type="button"
+                  min-height="44"
+                  variant="tonal"
+                  class="mb-3"
+                  :disabled="
+                    ocupado ||
+                    !nombreReplica.trim() ||
+                    nombreReplica.trim() === objetivo.nombre
+                  "
+                  @click="guardarNombre"
+                  >Guardar nombre</VBtn
+                >
               </template>
               <SelectorEstados v-model="estados" :deshabilitado="ocupado" />
             </template>
             <template v-else-if="dialogo === 'personaje'">
-              <VSelect v-model="personajeId" label="Personaje" :items="disponibles" item-title="nombre" item-value="id" no-data-text="No hay personajes disponibles" :disabled="ocupado" @update:model-value="cantidad = 1" />
-              <VTextField v-if="duplicable" v-model="cantidad" label="Cantidad de réplicas" type="number" min="1" step="1" required :disabled="ocupado" />
+              <VSelect
+                v-model="personajeId"
+                label="Personaje"
+                :items="disponibles"
+                item-title="nombre"
+                item-value="id"
+                no-data-text="No hay personajes disponibles"
+                :disabled="ocupado"
+                @update:model-value="cantidad = 1"
+              />
+              <VTextField
+                v-if="duplicable"
+                v-model="cantidad"
+                label="Cantidad de réplicas"
+                type="number"
+                min="1"
+                step="1"
+                required
+                :disabled="ocupado"
+              />
             </template>
-            <VTextField v-else-if="dialogo === 'grupo'" v-model="nombreGrupo" label="Nombre del grupo" required :disabled="ocupado" />
-            <p v-else-if="dialogo === 'quitarGrupo'">¿Borrar «{{ objetivo.nombre }}» y quitar a todos sus miembros del combate?</p>
+            <VTextField
+              v-else-if="dialogo === 'grupo'"
+              v-model="nombreGrupo"
+              label="Nombre del grupo"
+              required
+              :disabled="ocupado"
+            />
+            <p v-else-if="dialogo === 'quitarGrupo'">
+              ¿Borrar «{{ objetivo.nombre }}» y quitar a todos sus miembros del
+              combate?
+            </p>
             <p v-else>¿Quitar a «{{ nombreDe(objetivo) }}» del combate?</p>
             <VAlert v-if="errorAccion" type="error">{{ errorAccion }}</VAlert>
           </VCardText>
           <VCardActions class="flex-wrap">
-            <VBtn min-height="44" :disabled="ocupado" @click="dialogo = null">Cancelar</VBtn>
-            <VBtn type="submit" min-height="44" :color="dialogo.startsWith('quitar') ? 'error' : 'primary'" :disabled="!puedeConfirmar" :loading="ocupado">
-              {{ dialogo.startsWith('quitar') ? 'Confirmar' : dialogo === 'grupo' ? 'Crear grupo' : dialogo === 'ficha' ? 'Guardar estados' : 'Añadir' }}
+            <VBtn min-height="44" :disabled="ocupado" @click="dialogo = null"
+              >Cancelar</VBtn
+            >
+            <VBtn
+              type="submit"
+              min-height="44"
+              :color="dialogo.startsWith('quitar') ? 'error' : 'primary'"
+              :disabled="!puedeConfirmar"
+              :loading="ocupado"
+            >
+              {{
+                dialogo.startsWith("quitar")
+                  ? "Confirmar"
+                  : dialogo === "grupo"
+                    ? "Crear grupo"
+                    : dialogo === "ficha"
+                      ? "Guardar estados"
+                      : "Añadir"
+              }}
             </VBtn>
           </VCardActions>
         </form>
@@ -228,7 +399,17 @@ async function confirmar() {
 </template>
 
 <style scoped>
-.grupo-nombre { min-height: 44px; max-width: 100%; overflow-wrap: anywhere; }
-.formulario-dialogo { min-height: 0; }
-.retrato-grande { width: min(100%, 240px); aspect-ratio: 1; object-fit: contain; }
+.grupo-nombre {
+  min-height: 44px;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.formulario-dialogo {
+  min-height: 0;
+}
+.retrato-grande {
+  width: min(100%, 240px);
+  aspect-ratio: 1;
+  object-fit: contain;
+}
 </style>

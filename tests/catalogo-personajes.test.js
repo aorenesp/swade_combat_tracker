@@ -5,7 +5,9 @@ import BorrarPersonaje from "../client/src/components/BorrarPersonaje.vue";
 import FormularioPersonaje from "../client/src/components/FormularioPersonaje.vue";
 import { eliminarPersonaje } from "../client/src/api/personajes.js";
 
-vi.mock("../client/src/api/personajes.js", () => ({ eliminarPersonaje: vi.fn() }));
+vi.mock("../client/src/api/personajes.js", () => ({
+  eliminarPersonaje: vi.fn(),
+}));
 
 const contenedor = { template: "<div><slot /></div>" };
 const campo = {
@@ -13,7 +15,12 @@ const campo = {
   template: `<label>{{ label }}<input :value="modelValue" @input="$emit('update:modelValue', $event.target.value)"></label>`,
 };
 const boton = { template: "<button><slot /></button>" };
-const personaje = { id: 8, nombre: "Pirata", tipo: "extra", imagen_url: "https://example.test/pirata.png" };
+const personaje = {
+  id: 8,
+  nombre: "Pirata",
+  tipo: "extra",
+  imagen_url: "https://example.test/pirata.png",
+};
 
 function montarFormulario(props) {
   return mount(FormularioPersonaje, {
@@ -25,18 +32,27 @@ function montarFormulario(props) {
 function montarBorrado() {
   return mount(BorrarPersonaje, {
     props: { personaje },
-    global: { stubs: {
-      VBtn: boton, VCard: contenedor, VCardText: contenedor, VCardActions: contenedor, VAlert: contenedor,
-      VDialog: {
-        props: ["modelValue"],
-        template: `<div><slot name="activator" :props="{}" /><div v-if="modelValue" role="dialog"><slot /></div></div>`,
+    global: {
+      stubs: {
+        VBtn: boton,
+        VCard: contenedor,
+        VCardText: contenedor,
+        VCardActions: contenedor,
+        VAlert: contenedor,
+        VDialog: {
+          props: ["modelValue"],
+          template: `<div><slot name="activator" :props="{}" /><div v-if="modelValue" role="dialog"><slot /></div></div>`,
+        },
       },
-    } },
+    },
   });
 }
 
 function pulsar(vista, texto) {
-  return vista.findAll("button").find((boton) => boton.text() === texto).trigger("click");
+  return vista
+    .findAll("button")
+    .find((boton) => boton.text() === texto)
+    .trigger("click");
 }
 
 describe("Formulario de personaje", () => {
@@ -53,7 +69,9 @@ describe("Formulario de personaje", () => {
     await campoImagen.setValue(` ${url} `);
     expect(vista.get("img").attributes("src")).toBe(url);
     await vista.get("img").trigger("error");
-    expect(vista.get('[role="status"]').text()).toBe("No se pudo cargar la imagen.");
+    expect(vista.get('[role="status"]').text()).toBe(
+      "No se pudo cargar la imagen.",
+    );
     await campoImagen.setValue(personaje.imagen_url);
     expect(vista.get("img").attributes("src")).toBe(personaje.imagen_url);
     await campoImagen.setValue("");
@@ -69,14 +87,24 @@ describe("Formulario de personaje", () => {
     await campos[0].setValue("  Pirata  ");
     await campos[1].setValue("extra");
     await vista.get("form").trigger("submit");
-    expect(vista.emitted("guardar")).toEqual([[{ nombre: "Pirata", tipo: "extra", imagenUrl: null }]]);
+    expect(vista.emitted("guardar")).toEqual([
+      [{ nombre: "Pirata", tipo: "extra", imagenUrl: null }],
+    ]);
   });
 
   it("precarga el personaje y conserva su tipo e imagen al editar el nombre", async () => {
     const vista = montarFormulario({ personaje });
     await vista.get("input").setValue("Pirata jefe");
     await vista.get("form").trigger("submit");
-    expect(vista.emitted("guardar")).toEqual([[{ nombre: "Pirata jefe", tipo: "extra", imagenUrl: personaje.imagen_url }]]);
+    expect(vista.emitted("guardar")).toEqual([
+      [
+        {
+          nombre: "Pirata jefe",
+          tipo: "extra",
+          imagenUrl: personaje.imagen_url,
+        },
+      ],
+    ]);
   });
 });
 
@@ -98,14 +126,25 @@ describe("Borrado de personaje", () => {
 
   it("muestra todos los combates del 409 y no emite borrado", async () => {
     eliminarPersonaje.mockRejectedValue({
-      estado: 409, message: "Personaje en uso.",
-      datos: { combates: [{ id: 1, nombre: "Asalto" }, { id: 2, nombre: "Emboscada" }] },
+      estado: 409,
+      message: "Personaje en uso.",
+      datos: {
+        combates: [
+          { id: 1, nombre: "Asalto" },
+          { id: 2, nombre: "Emboscada" },
+        ],
+      },
     });
     const vista = montarBorrado();
     await pulsar(vista, "Borrar personaje");
     await pulsar(vista, "Confirmar borrado");
     await flushPromises();
-    expect(vista.get('[role="dialog"]').findAll("li").map((fila) => fila.text())).toEqual(["Asalto", "Emboscada"]);
+    expect(
+      vista
+        .get('[role="dialog"]')
+        .findAll("li")
+        .map((fila) => fila.text()),
+    ).toEqual(["Asalto", "Emboscada"]);
     expect(vista.emitted("borrado")).toBeUndefined();
   });
 });

@@ -1,21 +1,23 @@
-import express from 'express';
+import express from "express";
 import { extname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { crearRepositorioCombates } from './repositorios/combates.js';
-import { crearRepositorioGrupos } from './repositorios/grupos.js';
-import { crearRepositorioParticipantes } from './repositorios/participantes.js';
-import { crearRepositorioPersonajes } from './repositorios/personajes.js';
-import { crearServicioCombates } from './services/combates.js';
-import { crearServicioGrupos } from './services/grupos.js';
-import { crearServicioParticipantes } from './services/participantes.js';
-import { crearServicioPersonajes } from './services/personajes.js';
-import { rutasCombates } from './routes/combates.js';
-import { rutasGrupos } from './routes/grupos.js';
-import { rutasParticipantes } from './routes/participantes.js';
-import { rutasPersonajes } from './routes/personajes.js';
-import { responderError } from './routes/comunes.js';
+import { crearRepositorioCombates } from "./repositorios/combates.js";
+import { crearRepositorioGrupos } from "./repositorios/grupos.js";
+import { crearRepositorioParticipantes } from "./repositorios/participantes.js";
+import { crearRepositorioPersonajes } from "./repositorios/personajes.js";
+import { crearServicioCombates } from "./services/combates.js";
+import { crearServicioGrupos } from "./services/grupos.js";
+import { crearServicioParticipantes } from "./services/participantes.js";
+import { crearServicioPersonajes } from "./services/personajes.js";
+import { rutasCombates } from "./routes/combates.js";
+import { rutasGrupos } from "./routes/grupos.js";
+import { rutasParticipantes } from "./routes/participantes.js";
+import { rutasPersonajes } from "./routes/personajes.js";
+import { responderError } from "./routes/comunes.js";
 
-const carpetaCliente = fileURLToPath(new URL("../client/dist/", import.meta.url));
+const carpetaCliente = fileURLToPath(
+  new URL("../client/dist/", import.meta.url),
+);
 
 export function crearApp(db) {
   const app = express();
@@ -27,14 +29,22 @@ export function crearApp(db) {
     grupos: crearRepositorioGrupos(db),
     participantes: crearRepositorioParticipantes(db),
   };
-  app.use('/api/personajes', rutasPersonajes(crearServicioPersonajes(repositorios)));
-  app.use('/api/combates', rutasCombates(crearServicioCombates(repositorios)));
+  app.use(
+    "/api/personajes",
+    rutasPersonajes(crearServicioPersonajes(repositorios)),
+  );
+  app.use("/api/combates", rutasCombates(crearServicioCombates(repositorios)));
   const participantes = crearServicioParticipantes(repositorios);
-  app.use('/api', rutasParticipantes(participantes));
-  app.use('/api', rutasGrupos(crearServicioGrupos(repositorios), participantes));
+  app.use("/api", rutasParticipantes(participantes));
+  app.use(
+    "/api",
+    rutasGrupos(crearServicioGrupos(repositorios), participantes),
+  );
 
-  app.use('/api', (req, res) => {
-    res.status(404).json({ codigo: 'NO_ENCONTRADO', mensaje: 'Ruta no encontrada.' });
+  app.use("/api", (req, res) => {
+    res
+      .status(404)
+      .json({ codigo: "NO_ENCONTRADO", mensaje: "Ruta no encontrada." });
   });
   app.use(express.static(carpetaCliente));
   app.get("/{*ruta}", (req, res, next) => {

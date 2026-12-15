@@ -21,12 +21,23 @@ onMounted(cargar);
 </script>
 
 <template>
-  <VBtn to="/" prepend-icon="mdi-arrow-left" variant="text" min-height="44" class="mb-4">
+  <VBtn
+    to="/"
+    prepend-icon="mdi-arrow-left"
+    variant="text"
+    min-height="44"
+    class="mb-4"
+  >
     Volver al inicio
   </VBtn>
   <div class="d-flex flex-wrap align-center justify-space-between ga-3 mb-4">
     <h1 class="text-h5">Combates</h1>
-    <VBtn to="/combates/nuevo" prepend-icon="mdi-plus" color="primary" min-height="44">
+    <VBtn
+      to="/combates/nuevo"
+      prepend-icon="mdi-plus"
+      color="primary"
+      min-height="44"
+    >
       Crear combate
     </VBtn>
   </div>

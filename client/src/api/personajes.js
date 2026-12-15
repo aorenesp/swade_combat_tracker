@@ -13,9 +13,14 @@ export function crearPersonaje(datos) {
 }
 
 export function actualizarPersonaje(id, datos) {
-  return solicitarApi(`/personajes/${encodeURIComponent(id)}`, { metodo: "PUT", datos });
+  return solicitarApi(`/personajes/${encodeURIComponent(id)}`, {
+    metodo: "PUT",
+    datos,
+  });
 }
 
 export function eliminarPersonaje(id) {
-  return solicitarApi(`/personajes/${encodeURIComponent(id)}`, { metodo: "DELETE" });
+  return solicitarApi(`/personajes/${encodeURIComponent(id)}`, {
+    metodo: "DELETE",
+  });
 }
