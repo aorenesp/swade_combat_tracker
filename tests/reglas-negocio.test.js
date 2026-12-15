@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import Database from "better-sqlite3";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { sembrarDatosEjemplo } from "../server/db/seed.js";
 import { crearRepositorioCombates } from "../server/repositorios/combates.js";
 import { crearRepositorioGrupos } from "../server/repositorios/grupos.js";
 import { crearRepositorioParticipantes } from "../server/repositorios/participantes.js";
@@ -64,6 +65,39 @@ describe("reglas de negocio", () => {
 
   afterEach(() => {
     contexto.db.close();
+  });
+
+  it("carga los cuatro tipos y un combate de ejemplo una sola vez", () => {
+    expect(sembrarDatosEjemplo(contexto.db)).toBe(true);
+    const personajes = contexto.servicios.personajes.listar();
+    const combates = contexto.servicios.combates.listar();
+    expect(personajes.map(({ tipo }) => tipo).sort()).toEqual([
+      "comodin", "extra", "mano_derecha", "secuaz",
+    ]);
+    expect(combates).toHaveLength(1);
+    expect(sembrarDatosEjemplo(contexto.db)).toBe(false);
+    expect(contexto.servicios.personajes.listar()).toEqual(personajes);
+    expect(contexto.servicios.combates.listar()).toEqual(combates);
+  });
+
+  it.each(["personajes", "combates"])("no carga ejemplos si ya hay %s", (entidad) => {
+    if (entidad === "personajes") crearPersonaje(contexto.servicios.personajes);
+    else contexto.servicios.combates.crear("Encuentro propio");
+
+    expect(sembrarDatosEjemplo(contexto.db)).toBe(false);
+    expect(contexto.servicios.personajes.listar()).toHaveLength(entidad === "personajes" ? 1 : 0);
+    expect(contexto.servicios.combates.listar()).toHaveLength(entidad === "combates" ? 1 : 0);
+  });
+
+  it("revierte los personajes si falla la creación del combate de ejemplo", () => {
+    contexto.db.exec(`
+      CREATE TEMP TRIGGER rechazar_combate BEFORE INSERT ON combate
+      BEGIN SELECT RAISE(ABORT, 'Fallo simulado'); END;
+    `);
+
+    expect(() => sembrarDatosEjemplo(contexto.db)).toThrow("Fallo simulado");
+    expect(contexto.servicios.personajes.listar()).toEqual([]);
+    expect(contexto.servicios.combates.listar()).toEqual([]);
   });
 
   it("solo permite una aparición de un comodín por combate", () => {
