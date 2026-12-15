@@ -41,7 +41,7 @@ Avanza en orden. No empieces un hito hasta que el anterior esté terminado, prob
 
 - [x] Configuración de Vuetify en `client/src/plugins/vuetify.js`, con tema claro y oscuro e iconos.
 - [ ] Router y pantalla de inicio con tres accesos: combates, personajes y crear combate.
-- [ ] Cliente de la API en `client/src/api/`.
+- [x] Cliente de la API en `client/src/api/`.
 
 ### Hito 4: Catálogo de personajes (CRUD)
 
