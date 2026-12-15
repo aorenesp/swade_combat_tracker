@@ -96,6 +96,32 @@ it('devuelve errores JSON de validacion', async () => {
   expect(await respuesta.json()).toMatchObject({ codigo: 'VALIDACION' });
 });
 
+it('devuelve un 500 sin detalles internos si falla SQLite', async () => {
+  db.exec(`
+    CREATE TEMP TRIGGER rechazar_personaje BEFORE INSERT ON personaje
+    BEGIN SELECT RAISE(ABORT, 'Fallo interno simulado'); END;
+  `);
+  expect(await pedir('POST', '/personajes', 500, { nombre: 'Guardia', tipo: 'extra' }))
+    .toEqual({ codigo: 'ERROR_INTERNO', mensaje: 'Error interno del servidor.' });
+});
+
+it('reemplaza los estados y distingue Herido 0 de Sano', async () => {
+  const combate = await pedir('POST', '/combates', 201, { nombre: 'Encuentro' });
+  const personaje = await pedir('POST', '/personajes', 201, { nombre: 'Guardia', tipo: 'extra' });
+  const [participante] = await pedir('POST', `/combates/${combate.id}/participantes`, 201, {
+    personajeId: personaje.id,
+  });
+  const ruta = `/participantes/${participante.id}/estados`;
+  await pedir('PUT', ruta, 200, [{ estado: 'espera' }]);
+  const estados = [{ estado: 'herido', valor: 0 }, { estado: 'vulnerable', valor: null }];
+  expect(await pedir('PUT', ruta, 200, [{ estado: 'herido', valor: 0 }, { estado: 'vulnerable' }]))
+    .toEqual(estados);
+  await pedir('PUT', ruta, 400, [{ estado: 'herido', valor: -4 }]);
+  expect(await pedir('GET', `/combates/${combate.id}`, 200))
+    .toMatchObject({ participantes: [{ estados }] });
+  expect(await pedir('PUT', ruta, 200, [])).toEqual([]);
+});
+
 it('rechaza borrar un personaje en uso e informa de sus combates', async () => {
   const personaje = await pedir('POST', '/personajes', 201, { nombre: 'Guardia', tipo: 'extra' });
   const combate = db.prepare('INSERT INTO combate (nombre) VALUES (?)').run('Encuentro');

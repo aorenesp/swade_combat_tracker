@@ -31,10 +31,10 @@ Avanza en orden. No empieces un hito hasta que el anterior esté terminado, prob
 
 ### Hito 2: API REST
 
-- [ ] Rutas de personajes, combates, grupos, participantes y estados según la sección 4.
-- [ ] Códigos de error según las instrucciones de backend.
-- [ ] Fichero `.http` de ejemplo para probar la API desde VS Code.
-- [ ] Tests de integración de los casos principales.
+- [x] Rutas de personajes, combates, participantes, grupos y estados según la sección 4.
+- [x] Códigos de error según las instrucciones de backend.
+- [x] Fichero `.http` de ejemplo para probar la API desde VS Code.
+- [x] Tests de integración de los casos principales.
 - Criterio de terminado: todas las rutas responden como indica el documento y los tests pasan.
 
 ### Hito 3: Interfaz base

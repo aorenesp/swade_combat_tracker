@@ -15,6 +15,9 @@ export function rutasParticipantes(participantes) {
     participantes.eliminar(idDe(req.params.id));
     res.json({ eliminado: true });
   });
+  router.put('/participantes/:id/estados', (req, res) => {
+    res.json(participantes.reemplazarEstados(idDe(req.params.id), req.body));
+  });
 
   return router;
 }
