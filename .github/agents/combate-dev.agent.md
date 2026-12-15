@@ -66,9 +66,9 @@ Avanza en orden. No empieces un hito hasta que el anterior esté terminado, prob
 
 ### Hito 7: Acceso y arranque
 
-- [ ] `npm run build` y `npm start` sirven la app en `http://localhost:3000`.
-- [ ] `scripts/lanzar.bat` abre el navegador en esa URL.
-- [ ] `client/public/manifest.json` e icono para instalar la PWA en la tablet.
+- [x] `npm run build` y `npm start` sirven la app en `http://localhost:3000`.
+- [x] `scripts/lanzar.bat` abre el navegador en esa URL.
+- [x] `client/public/manifest.json` e icono para instalar la PWA en la tablet.
 - [ ] Comprobar el acceso desde la tablet en la red local.
 
 ## Forma de trabajar

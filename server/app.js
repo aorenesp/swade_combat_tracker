@@ -1,4 +1,6 @@
 import express from 'express';
+import { extname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { crearRepositorioCombates } from './repositorios/combates.js';
 import { crearRepositorioGrupos } from './repositorios/grupos.js';
 import { crearRepositorioParticipantes } from './repositorios/participantes.js';
@@ -12,6 +14,8 @@ import { rutasGrupos } from './routes/grupos.js';
 import { rutasParticipantes } from './routes/participantes.js';
 import { rutasPersonajes } from './routes/personajes.js';
 import { responderError } from './routes/comunes.js';
+
+const carpetaCliente = fileURLToPath(new URL("../client/dist/", import.meta.url));
 
 export function crearApp(db) {
   const app = express();
@@ -31,6 +35,14 @@ export function crearApp(db) {
 
   app.use('/api', (req, res) => {
     res.status(404).json({ codigo: 'NO_ENCONTRADO', mensaje: 'Ruta no encontrada.' });
+  });
+  app.use(express.static(carpetaCliente));
+  app.get("/{*ruta}", (req, res, next) => {
+    if (extname(req.path) || !req.accepts("html")) return next();
+    res.sendFile(join(carpetaCliente, "index.html"), (error) => {
+      if (error?.code === "ENOENT") return next();
+      if (error) next(error);
+    });
   });
   app.use(responderError);
   return app;
