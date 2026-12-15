@@ -22,8 +22,8 @@ Avanza en orden. No empieces un hito hasta que el anterior esté terminado, prob
 - [ ] Crear `server/db/seed.js`: personajes de cada tipo y un combate de ejemplo, solo si la base de datos está vacía.
 - [x] Crear los repositorios en `server/repositorios/`.
 - [x] Crear los servicios en `server/services/` con las reglas de negocio.
-- [ ] Tests de las reglas: comodín único, réplicas numeradas, grupo único por combate, borrado restringido de personajes en combate, cascada al eliminar grupos.
-- [ ] Probar que el servicio y la base de datos rechazan asignar un participante a un grupo de otro combate.
+- [x] Tests de las reglas: comodín único, réplicas numeradas, grupo único por combate, borrado restringido de personajes en combate, cascada al eliminar grupos.
+- [x] Probar que el servicio y la base de datos rechazan asignar un participante a un grupo de otro combate.
 - Criterio de terminado: `npm test` pasa y las reglas están cubiertas.
 
 ### Hito 2: API REST
