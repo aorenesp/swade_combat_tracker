@@ -53,6 +53,23 @@ it('crea, lista, consulta, actualiza y borra personajes', async () => {
   await pedir('GET', ruta, 404);
 });
 
+it('agrega replicas, permite renombrarlas e impide duplicar un comodin', async () => {
+  const combate = await pedir('POST', '/combates', 201, { nombre: 'Encuentro' });
+  const extra = await pedir('POST', '/personajes', 201, { nombre: 'Guardia', tipo: 'extra' });
+  const comodin = await pedir('POST', '/personajes', 201, { nombre: 'Bruma', tipo: 'comodin' });
+  const ruta = `/combates/${combate.id}/participantes`;
+  const replicas = await pedir('POST', ruta, 201, { personajeId: extra.id, cantidad: 2 });
+  expect(replicas.map(({ numero }) => numero)).toEqual([1, 2]);
+  expect(await pedir('PATCH', `/participantes/${replicas[0].id}`, 200, { nombre: 'Vigia' }))
+    .toMatchObject({ nombre: 'Vigia' });
+  await pedir('DELETE', `/participantes/${replicas[0].id}`, 200);
+  await pedir('DELETE', `/participantes/${replicas[0].id}`, 404);
+  await pedir('POST', ruta, 400, { personajeId: extra.id, cantidad: 0 });
+  await pedir('POST', ruta, 201, { personajeId: comodin.id, cantidad: 1 });
+  expect(await pedir('POST', ruta, 409, { personajeId: comodin.id, cantidad: 1 }))
+    .toMatchObject({ codigo: 'COMODIN_DUPLICADO' });
+});
+
 it('devuelve errores JSON de validacion', async () => {
   await pedir('GET', '/personajes/invalido', 400);
   await pedir('POST', '/personajes', 400, { tipo: 'extra' });
