@@ -1,4 +1,4 @@
-# Requisitos: Control de estados de combate para SWADE (v1.3)
+# Requisitos: Control de estados de combate para SWADE (v1.5)
 
 ## 0. Glosario
 
@@ -9,6 +9,8 @@ Estos términos se usan con este significado en todo el documento.
 - **Réplica:** participante creado a partir de un personaje duplicable (extra, secuaz o mano derecha). Tiene número (1, 2, 3...) y, opcionalmente, nombre propio.
 - **Grupo:** conjunto de participantes dentro de un combate.
 - **Combate:** conjunto de participantes y grupos, con nombre, que se guarda para retomarlo.
+
+- **Enfrentamiento:** relación entre dos participantes de un mismo combate que indica que se enfrentan entre sí. Es simétrica.
 
 **Regla de pertenencia a grupos:** un **participante** solo puede estar en **un** grupo dentro de un combate. Como cada réplica es un participante distinto, dos réplicas del mismo personaje pueden estar en grupos diferentes del mismo combate.
 
@@ -54,6 +56,13 @@ Aplicación web para que el director de juego (DJ) gestione los estados de los p
 - Puede crearse preparado de antemano o sobre la marcha.
 - Se guarda para retomarlo cuando se quiera.
 - Un personaje del catálogo puede estar en varios combates guardados a la vez.
+
+### 3.5 Enfrentamiento
+- Relación entre dos participantes de un mismo combate que indica que se enfrentan.
+- Es simétrica: si A tiene como adversario a B, B tiene a A como adversario. Se guarda una sola vez y se muestra en ambos participantes.
+- Solo pueden enfrentarse participantes del mismo combate, y ningún participante puede enfrentarse consigo mismo.
+- Quitar un adversario elimina la relación, no los participantes.
+- Si un participante sale del combate, sus enfrentamientos desaparecen.
 
 ## 4. Estados
 Todos son **acumulables**: un participante puede tener varios a la vez.
@@ -135,6 +144,21 @@ Acceso a tres opciones:
 - Si el fichero no tiene el formato esperado, se muestra un error claro y no se modifica nada.
 - No se importan combates. El fichero de origen nunca se abre como base de datos.
 
+## 5.9 Enfrentamientos
+
+**En la vista del combate y en la vista de grupo**
+- Cada participante muestra un chip "Enzarzado (n)", donde n es el número de adversarios que tiene.
+- El chip muestra solo el número, no los nombres, para no saturar la pantalla.
+- Si n es 0, el chip no se muestra.
+
+**En el detalle del participante**
+- Se muestra la lista de adversarios por nombre.
+- Un botón permite añadir un adversario. Solo ofrece participantes del combate que aún no sean adversarios y que no sean el propio participante.
+- Cada adversario tiene un control para quitarlo.
+- Los cambios se aplican al momento y se reflejan también en el participante contrario.
+- Desde el detalle de un participante, pulsar en uno de sus adversarios abre la ficha de ese adversario, para poder cambiarle el estado durante el mismo turno.
+- Al abrir la ficha de un adversario desde otra, aparece un enlace "Volver a [nombre]" que regresa a la ficha anterior, sin tener que cerrar y volver a buscar.
+
 ## 6. Requisitos no funcionales
 - Usable desde móvil, tablet y ordenador. Pensado para usarse sentado a la mesa de juego.
 - Pocos toques para las acciones frecuentes (cambiar estado, añadir o quitar participantes).
@@ -142,7 +166,7 @@ Acceso a tres opciones:
 - Datos persistentes entre sesiones.
 - Sin cuentas ni login en esta versión (a valorar más adelante).
 
-## 7. Fuera de alcance (v1.3)
+## 7. Fuera de alcance (v1.5)
 - Turnos y orden de iniciativa (el DJ abre la ficha del participante cuyo turno es).
 - Daño, heridas numéricas (salvo el estado "herido" con valor), bennies, fatiga.
 - Iniciativa con cartas o dados.
@@ -154,6 +178,8 @@ Acceso a tres opciones:
 
 ## 8. Historial de cambios
 
+- **v1.5:** navegación entre la ficha de un participante y la de sus adversarios, con enlace de vuelta (sección 5.9).
+- **v1.4:** enfrentamientos entre participantes, simétricos y dentro del mismo combate (secciones 3.5 y 5.9).
 - **v1.3:** importación y exportación de personajes en JSON (sección 5.8), con vista previa y gestión de duplicados.
 - **v1.2:** glosario y aclaración sobre réplicas y grupos.
 - **v1.1:** estado "Espera" y ajustes del flujo de pantallas.

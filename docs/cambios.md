@@ -31,12 +31,12 @@ Cambio solo visual. Los estados guardados y la API no cambian: `herido` sigue si
 
 Cambio solo visual. No cambian datos ni API.
 
-| Estado        | Color                  |
-| ------------- | ---------------------- |
-| Sano          | Verde (`success`)      |
-| Incapacitado  | Rojo (`error`)         |
-| Herido        | Naranja (`orange`)     |
-| Resto         | Neutro, como hasta ahora |
+| Estado       | Color                    |
+| ------------ | ------------------------ |
+| Sano         | Verde (`success`)        |
+| Incapacitado | Rojo (`error`)           |
+| Herido       | Naranja (`orange`)       |
+| Resto        | Neutro, como hasta ahora |
 
 - Los colores se definen en `coloresEstado` (`client/src/participantes/estados.js`) y se aplican a los chips de `FichaParticipante`, con relleno sólido para leerlos de un vistazo.
 - Herido usa el mismo naranja para todos sus valores (0, -1, -2 y -3).
