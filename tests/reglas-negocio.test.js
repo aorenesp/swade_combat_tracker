@@ -72,7 +72,10 @@ describe("reglas de negocio", () => {
     const personajes = contexto.servicios.personajes.listar();
     const combates = contexto.servicios.combates.listar();
     expect(personajes.map(({ tipo }) => tipo).sort()).toEqual([
-      "comodin", "extra", "mano_derecha", "secuaz",
+      "comodin",
+      "extra",
+      "mano_derecha",
+      "secuaz",
     ]);
     expect(combates).toHaveLength(1);
     expect(sembrarDatosEjemplo(contexto.db)).toBe(false);
@@ -80,14 +83,22 @@ describe("reglas de negocio", () => {
     expect(contexto.servicios.combates.listar()).toEqual(combates);
   });
 
-  it.each(["personajes", "combates"])("no carga ejemplos si ya hay %s", (entidad) => {
-    if (entidad === "personajes") crearPersonaje(contexto.servicios.personajes);
-    else contexto.servicios.combates.crear("Encuentro propio");
+  it.each(["personajes", "combates"])(
+    "no carga ejemplos si ya hay %s",
+    (entidad) => {
+      if (entidad === "personajes")
+        crearPersonaje(contexto.servicios.personajes);
+      else contexto.servicios.combates.crear("Encuentro propio");
 
-    expect(sembrarDatosEjemplo(contexto.db)).toBe(false);
-    expect(contexto.servicios.personajes.listar()).toHaveLength(entidad === "personajes" ? 1 : 0);
-    expect(contexto.servicios.combates.listar()).toHaveLength(entidad === "combates" ? 1 : 0);
-  });
+      expect(sembrarDatosEjemplo(contexto.db)).toBe(false);
+      expect(contexto.servicios.personajes.listar()).toHaveLength(
+        entidad === "personajes" ? 1 : 0,
+      );
+      expect(contexto.servicios.combates.listar()).toHaveLength(
+        entidad === "combates" ? 1 : 0,
+      );
+    },
+  );
 
   it("revierte los personajes si falla la creación del combate de ejemplo", () => {
     contexto.db.exec(`
@@ -241,5 +252,45 @@ describe("reglas de negocio", () => {
         )
         .run(combateB, personajeId, grupoA, 99),
     ).toThrow(/FOREIGN KEY constraint failed/);
+  });
+
+  it("conserva el grupo original si se intenta asignar otro de distinto combate", () => {
+    const combateOriginal =
+      contexto.servicios.combates.crear("Combate original");
+    const otroCombate = contexto.servicios.combates.crear("Otro combate");
+    const grupoOriginal = contexto.servicios.grupos.crear(
+      combateOriginal,
+      "Grupo original",
+    );
+    const grupoAjeno = contexto.servicios.grupos.crear(
+      otroCombate,
+      "Grupo ajeno",
+    );
+    const personajeId = crearPersonaje(contexto.servicios.personajes);
+    const [participanteId] = contexto.servicios.participantes.agregarAlGrupo(
+      grupoOriginal,
+      personajeId,
+    );
+    const original = contexto.servicios.participantes.obtener(participanteId);
+    expect(original.grupo_id).toBe(grupoOriginal);
+
+    expect(() =>
+      contexto.servicios.grupos.asignarParticipante(grupoAjeno, participanteId),
+    ).toThrow(ParticipanteYaEnGrupoError);
+    expect(contexto.servicios.participantes.obtener(participanteId)).toEqual(
+      original,
+    );
+
+    expect(() =>
+      contexto.repositorios.participantes.asignarGrupo(
+        participanteId,
+        grupoAjeno,
+      ),
+    ).toThrow(
+      expect.objectContaining({ code: "SQLITE_CONSTRAINT_FOREIGNKEY" }),
+    );
+    expect(contexto.servicios.participantes.obtener(participanteId)).toEqual(
+      original,
+    );
   });
 });

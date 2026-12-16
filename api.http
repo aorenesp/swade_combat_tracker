@@ -84,3 +84,38 @@ PUT {{base}}/participantes/{{participanteId}}/estados
 Content-Type: application/json
 
 [{"estado":"herido","valor":-2},{"estado":"vulnerable"}]
+
+# Caso 409: ejecuta los siguientes bloques en orden. Usan sus propios datos de prueba.
+
+### Crear personaje para el caso 409
+# @name crearPersonaje409
+POST {{base}}/personajes
+Content-Type: application/json
+
+{"nombre":"Guardia del caso 409","tipo":"extra"}
+
+### Crear combate para el caso 409
+# @name crearCombate409
+POST {{base}}/combates
+Content-Type: application/json
+
+{"nombre":"Encuentro del caso 409"}
+
+### Añadir el personaje al combate
+# @name crearParticipante409
+POST {{base}}/combates/{{crearCombate409.response.body.$.id}}/participantes
+Content-Type: application/json
+
+{"personajeId":{{crearPersonaje409.response.body.$.id}},"cantidad":1}
+
+### Intentar borrar el personaje en uso (409 con la lista de combates)
+DELETE {{base}}/personajes/{{crearPersonaje409.response.body.$.id}}
+
+### Quitar el participante del combate (200)
+DELETE {{base}}/participantes/{{crearParticipante409.response.body.$[0].id}}
+
+### Borrar el personaje ya sin referencias (200)
+DELETE {{base}}/personajes/{{crearPersonaje409.response.body.$.id}}
+
+### Limpiar el combate de prueba (200)
+DELETE {{base}}/combates/{{crearCombate409.response.body.$.id}}
