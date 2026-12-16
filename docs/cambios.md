@@ -17,3 +17,12 @@ Cambio solo visual. El dato guardado (`comodin`, `mano_derecha`, `secuaz`, `extr
 - Ficha de participante, exportación e importación: se usa el mismo icono delante del nombre en lugar del texto del tipo.
 - Ventana de cambio de estados del participante: el icono aparece delante del nombre en el título.
 - No se añaden dependencias.
+
+## 2026-12-16: estados como chips seleccionables
+
+Cambio solo visual. Los estados guardados y la API no cambian: `herido` sigue siendo un único estado con valor entre 0 y -3.
+
+- Ventana de estados del participante (`SelectorEstados`): la lista de checkboxes se sustituye por chips que se activan o desactivan al pulsarlos. El chip activo se muestra relleno y con check; el inactivo, con borde.
+- Herido se muestra como cuatro chips (Herido 0, -1, -2 y -3) excluyentes: pulsar uno desactiva el anterior y pulsar el activo quita la herida. El desplegable "Valor de Herido" desaparece.
+- Los chips miden al menos 44 px de alto y se reparten en varias líneas.
+- No se añaden dependencias.

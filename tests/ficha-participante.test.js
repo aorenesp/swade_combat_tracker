@@ -44,7 +44,7 @@ describe("Ficha de participante", () => {
 });
 
 describe("Selector de estados", () => {
-  it("acumula estados, admite Herido de 0 a -3 y permite quitarlos todos", async () => {
+  it("acumula estados, Herido es excluyente de 0 a -3 y permite quitarlos todos", async () => {
     const vista = mount(SelectorEstados, {
       props: {
         modelValue: [],
@@ -53,38 +53,23 @@ describe("Selector de estados", () => {
       },
       global: {
         stubs: {
-          VCheckbox: {
-            props: ["modelValue", "label"],
-            template: `<input type="checkbox" :aria-label="label" :checked="modelValue" @change="$emit('update:modelValue', $event.target.checked)">`,
-          },
-          VSelect: {
-            props: ["items", "modelValue", "label"],
-            template: `<select :aria-label="label" :value="modelValue" @change="$emit('update:modelValue', Number($event.target.value))"><option v-for="valor in items" :key="valor" :value="valor">{{ valor }}</option></select>`,
-          },
+          VChip: { template: "<button type='button'><slot /></button>" },
         },
       },
     });
-    const herido = vista.get('[aria-label="Herido"]');
-    const espera = vista.get('[aria-label="Espera"]');
-    await herido.setValue(true);
+    const chip = (etiqueta) => vista.get(`[aria-label="${etiqueta}"]`);
+    expect(vista.findAll("[aria-label^='Herido ']")).toHaveLength(4);
+    await chip("Herido 0").trigger("click");
     expect(vista.props("modelValue")).toEqual([{ estado: "herido", valor: 0 }]);
-    const valor = vista.get('[aria-label="Valor de Herido"]');
-    expect(valor.findAll("option").map((opcion) => opcion.text())).toEqual([
-      "0",
-      "-1",
-      "-2",
-      "-3",
-    ]);
-    await valor.setValue("-3");
-    await espera.setValue(true);
+    await chip("Herido -3").trigger("click");
+    await chip("Espera").trigger("click");
     expect(vista.props("modelValue")).toEqual([
       { estado: "herido", valor: -3 },
       { estado: "espera" },
     ]);
-    await herido.setValue(false);
+    await chip("Herido -3").trigger("click");
     expect(vista.props("modelValue")).toEqual([{ estado: "espera" }]);
-    expect(vista.find("select").exists()).toBe(false);
-    await espera.setValue(false);
+    await chip("Espera").trigger("click");
     expect(vista.props("modelValue")).toEqual([]);
   });
 });

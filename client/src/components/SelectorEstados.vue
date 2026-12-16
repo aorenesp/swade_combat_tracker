@@ -1,47 +1,80 @@
 <script setup>
-import { VCheckbox } from "vuetify/components/VCheckbox";
-import { VSelect } from "vuetify/components/VSelect";
+import { VChip } from "vuetify/components/VChip";
 import { etiquetasEstado } from "../participantes/estados.js";
 
 const estados = defineModel({ type: Array, required: true });
 defineProps({ deshabilitado: Boolean });
 
-function cambiar(estado, activo) {
-  const restantes = estados.value.filter((item) => item.estado !== estado);
-  estados.value = activo
-    ? [...restantes, estado === "herido" ? { estado, valor: 0 } : { estado }]
-    : restantes;
+const valoresHerido = [0, -1, -2, -3];
+const otrosEstados = Object.entries(etiquetasEstado).filter(
+  ([estado]) => estado !== "herido",
+);
+
+function activo(estado) {
+  return estados.value.some((item) => item.estado === estado);
 }
 
-function cambiarHerida(valor) {
-  estados.value = estados.value.map((item) =>
-    item.estado === "herido" ? { estado: "herido", valor } : item,
-  );
+function valorHerido() {
+  return estados.value.find((item) => item.estado === "herido")?.valor;
+}
+
+function alternar(estado) {
+  const restantes = estados.value.filter((item) => item.estado !== estado);
+  estados.value = activo(estado) ? restantes : [...restantes, { estado }];
+}
+
+// Herido es un único estado con valor: los chips son excluyentes.
+function alternarHerido(valor) {
+  const restantes = estados.value.filter((item) => item.estado !== "herido");
+  estados.value =
+    valorHerido() === valor
+      ? restantes
+      : [...restantes, { estado: "herido", valor }];
 }
 </script>
 
 <template>
   <fieldset class="border-0 w-100">
-    <legend class="text-subtitle-1">Estados</legend>
-    <template v-for="(etiqueta, estado) in etiquetasEstado" :key="estado">
-      <VCheckbox
-        :label="etiqueta"
-        :model-value="estados.some((item) => item.estado === estado)"
+    <legend class="text-subtitle-1 mb-2">Estados</legend>
+    <div class="d-flex flex-wrap ga-2">
+      <VChip
+        v-for="valor in valoresHerido"
+        :key="`herido${valor}`"
+        role="checkbox"
+        :aria-checked="valorHerido() === valor"
+        :aria-label="`Herido ${valor}`"
+        size="large"
+        class="chip-estado"
+        filter
+        :color="valorHerido() === valor ? 'primary' : undefined"
+        :variant="valorHerido() === valor ? 'flat' : 'outlined'"
         :disabled="deshabilitado"
-        hide-details
-        @update:model-value="cambiar(estado, $event)"
-      />
-      <VSelect
-        v-if="
-          estado === 'herido' &&
-          estados.some((item) => item.estado === 'herido')
-        "
-        label="Valor de Herido"
-        :items="[0, -1, -2, -3]"
-        :model-value="estados.find((item) => item.estado === 'herido').valor"
+        @click="alternarHerido(valor)"
+      >
+        Herido {{ valor }}
+      </VChip>
+      <VChip
+        v-for="[estado, etiqueta] in otrosEstados"
+        :key="estado"
+        role="checkbox"
+        :aria-checked="activo(estado)"
+        :aria-label="etiqueta"
+        size="large"
+        class="chip-estado"
+        filter
+        :color="activo(estado) ? 'primary' : undefined"
+        :variant="activo(estado) ? 'flat' : 'outlined'"
         :disabled="deshabilitado"
-        @update:model-value="cambiarHerida"
-      />
-    </template>
+        @click="alternar(estado)"
+      >
+        {{ etiqueta }}
+      </VChip>
+    </div>
   </fieldset>
 </template>
+
+<style scoped>
+.chip-estado {
+  min-height: 44px;
+}
+</style>
