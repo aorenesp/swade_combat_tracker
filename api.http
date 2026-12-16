@@ -79,6 +79,15 @@ Content-Type: application/json
 
 {"personajeId":{{personajeId}},"cantidad":2}
 
+### Enfrentar a dos participantes del mismo combate
+POST {{base}}/participantes/{{participanteId}}/enfrentamientos
+Content-Type: application/json
+
+{"rivalId":2}
+
+### Quitar un enfrentamiento
+DELETE {{base}}/participantes/{{participanteId}}/enfrentamientos/2
+
 ### Reemplazar estados
 PUT {{base}}/participantes/{{participanteId}}/estados
 Content-Type: application/json

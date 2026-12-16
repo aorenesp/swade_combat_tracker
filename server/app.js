@@ -2,10 +2,12 @@ import express from "express";
 import { extname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { crearRepositorioCombates } from "./repositorios/combates.js";
+import { crearRepositorioEnfrentamientos } from "./repositorios/enfrentamientos.js";
 import { crearRepositorioGrupos } from "./repositorios/grupos.js";
 import { crearRepositorioParticipantes } from "./repositorios/participantes.js";
 import { crearRepositorioPersonajes } from "./repositorios/personajes.js";
 import { crearServicioCombates } from "./services/combates.js";
+import { crearServicioEnfrentamientos } from "./services/enfrentamientos.js";
 import { crearServicioGrupos } from "./services/grupos.js";
 import { crearServicioImportacion } from "./services/importacion.js";
 import { crearServicioParticipantes } from "./services/participantes.js";
@@ -29,6 +31,7 @@ export function crearApp(db) {
     combates: crearRepositorioCombates(db),
     grupos: crearRepositorioGrupos(db),
     participantes: crearRepositorioParticipantes(db),
+    enfrentamientos: crearRepositorioEnfrentamientos(db),
   };
   app.use(
     "/api/personajes",
@@ -41,7 +44,8 @@ export function crearApp(db) {
   );
   app.use("/api/combates", rutasCombates(crearServicioCombates(repositorios)));
   const participantes = crearServicioParticipantes(repositorios);
-  app.use("/api", rutasParticipantes(participantes));
+  const enfrentamientos = crearServicioEnfrentamientos(repositorios);
+  app.use("/api", rutasParticipantes(participantes, enfrentamientos));
   app.use(
     "/api",
     rutasGrupos(crearServicioGrupos(repositorios), participantes),
