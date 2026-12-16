@@ -26,11 +26,17 @@ export function eliminarPersonaje(id) {
 }
 
 export function exportarPersonajes(ids) {
-  return solicitarApi(`/personajes/exportacion?${new URLSearchParams({ ids: ids.join(",") })}`, { descarga: true });
+  return solicitarApi(
+    `/personajes/exportacion?${new URLSearchParams({ ids: ids.join(",") })}`,
+    { descarga: true },
+  );
 }
 
 export function previsualizarImportacion(datos) {
-  return solicitarApi("/personajes/importacion/previa", { metodo: "POST", datos });
+  return solicitarApi("/personajes/importacion/previa", {
+    metodo: "POST",
+    datos,
+  });
 }
 
 export function confirmarImportacion(datos) {

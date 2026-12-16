@@ -47,45 +47,80 @@ async function pedir(metodo, ruta, estado, cuerpo) {
 }
 
 const rutaImportacion = "/personajes/importacion";
-const pirata = { nombre: "Pirata", tipo: "extra", imagen_url: "https://ejemplo.com/pirata.png" };
-const ficheroDe = (...personajes) => ({ formato: "combate-personajes", version: 1, personajes });
-const previaDe = (fichero, estado = 200) => pedir("POST", `${rutaImportacion}/previa`, estado, fichero);
-const confirmar = (filas, estado = 200) => pedir("POST", rutaImportacion, estado, filas);
+const pirata = {
+  nombre: "Pirata",
+  tipo: "extra",
+  imagen_url: "https://ejemplo.com/pirata.png",
+};
+const ficheroDe = (...personajes) => ({
+  formato: "combate-personajes",
+  version: 1,
+  personajes,
+});
+const previaDe = (fichero, estado = 200) =>
+  pedir("POST", `${rutaImportacion}/previa`, estado, fichero);
+const confirmar = (filas, estado = 200) =>
+  pedir("POST", rutaImportacion, estado, filas);
 const decision = (fila, accion = "importar") => ({ ...fila, accion });
 
 it("descarga solo los personajes seleccionados y reimporta el JSON de la descarga", async () => {
   const origen = await pedir("POST", "/personajes", 201, {
-    ...pirata, imagenUrl: pirata.imagen_url,
+    ...pirata,
+    imagenUrl: pirata.imagen_url,
   });
-  const otro = await pedir("POST", "/personajes", 201, { nombre: "Capitán", tipo: "comodin" });
-  expect((await pedir("GET", "/personajes/exportacion", 200)).personajes).toHaveLength(2);
-  const descarga = await fetch(`${base}/personajes/exportacion?ids=${origen.id}`);
+  const otro = await pedir("POST", "/personajes", 201, {
+    nombre: "Capitán",
+    tipo: "comodin",
+  });
+  expect(
+    (await pedir("GET", "/personajes/exportacion", 200)).personajes,
+  ).toHaveLength(2);
+  const descarga = await fetch(
+    `${base}/personajes/exportacion?ids=${origen.id}`,
+  );
   expect(descarga.status).toBe(200);
   expect(descarga.headers.get("content-disposition")).toContain("attachment");
   const fichero = await descarga.json();
   expect(fichero).toMatchObject(ficheroDe(pirata));
   await pedir("GET", "/personajes/exportacion?ids=999", 400);
-  for (const { id } of [origen, otro]) await pedir("DELETE", `/personajes/${id}`, 200);
+  for (const { id } of [origen, otro])
+    await pedir("DELETE", `/personajes/${id}`, 200);
   const previa = await previaDe(fichero);
   expect(previa.personajes[0].estado).toBe("nuevo");
-  expect(await confirmar(previa.personajes.map((fila) => decision(fila)))).toEqual({ importados: 1, omitidos: 0, noValidos: 0 });
-  expect((await pedir("GET", "/personajes/exportacion", 200)).personajes).toEqual(fichero.personajes);
+  expect(
+    await confirmar(previa.personajes.map((fila) => decision(fila))),
+  ).toEqual({ importados: 1, omitidos: 0, noValidos: 0 });
+  expect(
+    (await pedir("GET", "/personajes/exportacion", 200)).personajes,
+  ).toEqual(fichero.personajes);
 });
 
 it("clasifica sin escribir y permite saltar o renombrar duplicados", async () => {
   await pedir("POST", "/personajes", 201, pirata);
   const antes = await pedir("GET", "/personajes", 200);
   const nuevo = { ...pirata, tipo: "secuaz" };
-  const { personajes } = await previaDe(ficheroDe(pirata, pirata, nuevo, { nombre: "  " }));
-  expect(personajes.map(({ estado }) => estado)).toEqual(["duplicado", "duplicado", "nuevo", "no_valido"]);
+  const { personajes } = await previaDe(
+    ficheroDe(pirata, pirata, nuevo, { nombre: "  " }),
+  );
+  expect(personajes.map(({ estado }) => estado)).toEqual([
+    "duplicado",
+    "duplicado",
+    "nuevo",
+    "no_valido",
+  ]);
   expect(personajes[3].motivo).toBeTruthy();
   expect(await pedir("GET", "/personajes", 200)).toEqual(antes);
-  expect(await confirmar([
-    decision(personajes[0], "saltar"),
-    { ...decision(personajes[1], "renombrar"), nombreNuevo: "Pirata (importado)" },
-    decision(personajes[2]),
-    decision(personajes[3], "saltar"),
-  ])).toEqual({ importados: 2, omitidos: 1, noValidos: 1 });
+  expect(
+    await confirmar([
+      decision(personajes[0], "saltar"),
+      {
+        ...decision(personajes[1], "renombrar"),
+        nombreNuevo: "Pirata (importado)",
+      },
+      decision(personajes[2]),
+      decision(personajes[3], "saltar"),
+    ]),
+  ).toEqual({ importados: 2, omitidos: 1, noValidos: 1 });
 });
 
 it("rechaza cabecera y versión desconocidas, y revalida filas al confirmar", async () => {
@@ -93,34 +128,58 @@ it("rechaza cabecera y versión desconocidas, y revalida filas al confirmar", as
   await previaDe({ ...ficheroDe(pirata), version: 99 }, 400);
   expect(await pedir("GET", "/personajes", 200)).toEqual([]);
   const invalido = { ...pirata, imagen_url: "file:///imagen.png" };
-  expect((await previaDe(ficheroDe(invalido))).personajes[0].estado).toBe("no_valido");
-  expect(await confirmar([decision(pirata), decision(invalido)])).toEqual({ importados: 1, omitidos: 0, noValidos: 1 });
+  expect((await previaDe(ficheroDe(invalido))).personajes[0].estado).toBe(
+    "no_valido",
+  );
+  expect(await confirmar([decision(pirata), decision(invalido)])).toEqual({
+    importados: 1,
+    omitidos: 0,
+    noValidos: 1,
+  });
   expect(await pedir("GET", "/personajes", 200)).toHaveLength(1);
 });
 
-it.each(["importar", "renombrar"])("revierte el lote si aparece un duplicado al %s", async (accion) => {
-  const otro = { ...pirata, nombre: "Contramaestre" };
-  await previaDe(ficheroDe(otro, pirata));
-  const nombre = accion === "renombrar" ? "Pirata nuevo" : pirata.nombre;
-  await pedir("POST", "/personajes", 201, { ...pirata, nombre });
-  const antes = await pedir("GET", "/personajes", 200);
-  expect(await confirmar([decision(otro), { ...decision(pirata, accion), nombreNuevo: nombre }], 409)).toMatchObject({ codigo: "PERSONAJE_DUPLICADO", nombre });
-  expect(await pedir("GET", "/personajes", 200)).toEqual(antes);
-});
+it.each(["importar", "renombrar"])(
+  "revierte el lote si aparece un duplicado al %s",
+  async (accion) => {
+    const otro = { ...pirata, nombre: "Contramaestre" };
+    await previaDe(ficheroDe(otro, pirata));
+    const nombre = accion === "renombrar" ? "Pirata nuevo" : pirata.nombre;
+    await pedir("POST", "/personajes", 201, { ...pirata, nombre });
+    const antes = await pedir("GET", "/personajes", 200);
+    expect(
+      await confirmar(
+        [decision(otro), { ...decision(pirata, accion), nombreNuevo: nombre }],
+        409,
+      ),
+    ).toMatchObject({ codigo: "PERSONAJE_DUPLICADO", nombre });
+    expect(await pedir("GET", "/personajes", 200)).toEqual(antes);
+  },
+);
 
 it("revierte todas las filas si SQLite falla a mitad de escritura", async () => {
   db.exec(`CREATE TRIGGER fallar_importacion BEFORE INSERT ON personaje
     WHEN NEW.nombre = 'Fallo' BEGIN SELECT RAISE(ABORT, 'Fallo de prueba'); END`);
-  await confirmar([decision(pirata), decision({ ...pirata, nombre: "Fallo" })], 500);
+  await confirmar(
+    [decision(pirata), decision({ ...pirata, nombre: "Fallo" })],
+    500,
+  );
   expect(await pedir("GET", "/personajes", 200)).toEqual([]);
 });
 
 it("rechaza más de 1 MB en las dos rutas de importación sin ampliar el límite general", async () => {
   const relleno = "x".repeat(1024 * 1024);
   await previaDe({ ...ficheroDe(), relleno: relleno.slice(0, 200_000) });
-  expect(await previaDe({ ...ficheroDe(), relleno }, 413)).toMatchObject({ codigo: "LIMITE_IMPORTACION" });
-  expect(await confirmar([{ ...decision(pirata), relleno }], 413)).toMatchObject({ codigo: "LIMITE_IMPORTACION" });
-  await pedir("POST", "/personajes", 500, { ...pirata, relleno: relleno.slice(0, 200_000) });
+  expect(await previaDe({ ...ficheroDe(), relleno }, 413)).toMatchObject({
+    codigo: "LIMITE_IMPORTACION",
+  });
+  expect(
+    await confirmar([{ ...decision(pirata), relleno }], 413),
+  ).toMatchObject({ codigo: "LIMITE_IMPORTACION" });
+  await pedir("POST", "/personajes", 500, {
+    ...pirata,
+    relleno: relleno.slice(0, 200_000),
+  });
   expect(await pedir("GET", "/personajes", 200)).toEqual([]);
 });
 

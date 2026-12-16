@@ -9,7 +9,9 @@ export function rutasIntercambioPersonajes(importacion) {
   router.get("/exportacion", (req, res) => {
     const { ids } = req.query;
     if (ids !== undefined && typeof ids !== "string") {
-      throw new ValidacionError("Indica los identificadores separados por comas.");
+      throw new ValidacionError(
+        "Indica los identificadores separados por comas.",
+      );
     }
     const seleccion = ids === undefined ? undefined : ids.split(",").map(idDe);
     const fichero = importacion.exportar(seleccion);

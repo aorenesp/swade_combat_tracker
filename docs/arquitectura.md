@@ -4,19 +4,19 @@ Documento complementario de los requisitos (`requisitos.md`). Describe cómo se 
 
 ## 1. Decisiones de arquitectura
 
-| Área | Elección | Motivo |
-|---|---|---|
-| Ejecución | Local, en el propio equipo | Un solo usuario, sin necesidad de nube en esta versión |
-| Lenguaje | JavaScript en todo el proyecto | Experiencia previa del desarrollador en JavaScript |
-| Backend | Node.js + Express | Sencillo, muy extendido, API REST en JSON |
-| Base de datos | SQLite con better-sqlite3 | Un fichero local, sin instalación, adecuado para el volumen de datos |
-| Frontend | Vue 3 + Vite | Experiencia previa con Vue; Vite para desarrollo rápido y compilación |
-| Componentes y estilos | Vuetify 3 | Componentes listos, tema incluido y diseño táctil; reduce el trabajo de CSS a casi cero |
-| Iconos | Material Design Icons (`@mdi/font`) | Incluidos en Vuetify, sin configuración adicional |
-| Entrada | Táctil y ratón | Los componentes de Vuetify funcionan igual con ambos |
-| Editor | Visual Studio Code | Entorno cómodo y con buen soporte para Vue, JavaScript y SQLite |
-| Tests | Vitest (frontend), node:test o Vitest (API) | Herramientas ligeras y sin configuración excesiva |
-| Acceso | URL local + acceso directo + instalación en tablet (PWA) | Abrir la app como si fuera una aplicación propia |
+| Área                  | Elección                                                 | Motivo                                                                                  |
+| --------------------- | -------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| Ejecución             | Local, en el propio equipo                               | Un solo usuario, sin necesidad de nube en esta versión                                  |
+| Lenguaje              | JavaScript en todo el proyecto                           | Experiencia previa del desarrollador en JavaScript                                      |
+| Backend               | Node.js + Express                                        | Sencillo, muy extendido, API REST en JSON                                               |
+| Base de datos         | SQLite con better-sqlite3                                | Un fichero local, sin instalación, adecuado para el volumen de datos                    |
+| Frontend              | Vue 3 + Vite                                             | Experiencia previa con Vue; Vite para desarrollo rápido y compilación                   |
+| Componentes y estilos | Vuetify 3                                                | Componentes listos, tema incluido y diseño táctil; reduce el trabajo de CSS a casi cero |
+| Iconos                | Material Design Icons (`@mdi/font`)                      | Incluidos en Vuetify, sin configuración adicional                                       |
+| Entrada               | Táctil y ratón                                           | Los componentes de Vuetify funcionan igual con ambos                                    |
+| Editor                | Visual Studio Code                                       | Entorno cómodo y con buen soporte para Vue, JavaScript y SQLite                         |
+| Tests                 | Vitest (frontend), node:test o Vitest (API)              | Herramientas ligeras y sin configuración excesiva                                       |
+| Acceso                | URL local + acceso directo + instalación en tablet (PWA) | Abrir la app como si fuera una aplicación propia                                        |
 
 **Sobre el CSS:** no se escribe una hoja de estilos desde cero. Vuetify trae sus propios estilos, un sistema de temas (claro y oscuro) y componentes con el tamaño táctil adecuado. Solo se añade CSS propio en casos puntuales, dentro de cada componente `.vue`, para ajustes finos.
 
@@ -131,6 +131,7 @@ Notas sobre el modelo:
 Todas las respuestas en JSON. Prefijo `/api`.
 
 **Personajes (catálogo)**
+
 - `GET /api/personajes`: listado.
 - `POST /api/personajes`: crear.
 - `GET /api/personajes/:id`: detalle.
@@ -138,6 +139,7 @@ Todas las respuestas en JSON. Prefijo `/api`.
 - `DELETE /api/personajes/:id`: borrar. Si está en combates, responde `409` con la lista de combates afectados.
 
 **Combates**
+
 - `GET /api/combates`: listado de combates guardados.
 - `POST /api/combates`: crear (recibe el nombre).
 - `GET /api/combates/:id`: combate completo (grupos, participantes y estados).
@@ -145,16 +147,19 @@ Todas las respuestas en JSON. Prefijo `/api`.
 - `DELETE /api/combates/:id`: borrar combate.
 
 **Participantes y réplicas**
+
 - `POST /api/combates/:id/participantes`: añade un personaje. Body: `{ personajeId, cantidad }`. Si es comodín, `cantidad` es 1. Si no, se crean réplicas numeradas.
 - `PATCH /api/participantes/:id`: cambiar nombre propio.
 - `DELETE /api/participantes/:id`: quitar del combate (borra la réplica o solo lo saca del combate si es personaje único).
 
 **Grupos**
+
 - `POST /api/combates/:id/grupos`: crear grupo vacío. Body: `{ nombre }`.
 - `DELETE /api/grupos/:id`: eliminar grupo y sus miembros del combate.
 - `POST /api/grupos/:id/participantes`: añadir personajes al grupo (mismas reglas que en combate).
 
 **Estados**
+
 - `PUT /api/participantes/:id/estados`: reemplaza la lista completa de estados. Body: `[{ estado: "herido", valor: -2 }, { estado: "vulnerable" }]`.
 
 Se prefiere reemplazar la lista completa para que el cliente no tenga que gestionar cada cambio por separado.
@@ -169,7 +174,11 @@ Se prefiere reemplazar la lista completa para que el cliente no tenga que gestio
   "version": 1,
   "exportado": "2026-12-16T09:50:00Z",
   "personajes": [
-    { "nombre": "Pirata", "tipo": "extra", "imagen_url": "https://ejemplo.com/pirata.png" }
+    {
+      "nombre": "Pirata",
+      "tipo": "extra",
+      "imagen_url": "https://ejemplo.com/pirata.png"
+    }
   ]
 }
 ```
@@ -221,18 +230,22 @@ Se prefiere reemplazar la lista completa para que el cliente no tenga que gestio
 ## 6. Arranque y acceso
 
 **Modo de uso normal (producción):**
+
 - `npm run build` compila la interfaz en `client/dist/`.
 - `npm start` arranca Express, que sirve la API y la interfaz compilada en una única dirección: `http://localhost:3000`.
 
 **Acceso desde el portátil:**
+
 - `scripts/lanzar.bat` (Windows) ejecuta `npm start` y abre el navegador en `http://localhost:3000`. Se puede crear un acceso directo con el icono de la aplicación en el escritorio o en la barra de tareas.
 
 **Acceso desde la tablet:**
+
 - El servidor escucha en `0.0.0.0`, así que la tablet puede conectarse a la IP local del portátil (por ejemplo, `http://192.168.1.20:3000`) mientras ambos estén en la misma red.
 - La interfaz se instala en la pantalla de inicio de la tablet como aplicación (PWA). Usa el `manifest.json` y el icono de `client/public/`. Así aparece con su propio icono y se abre a pantalla completa.
 - El portátil debe estar encendido y el servidor en marcha para que la tablet pueda usar la app.
 
 **Modo desarrollo (solo para programar):**
+
 - `npm run dev` arranca Vite en `http://localhost:5173`, con recarga automática al guardar cambios.
 - Vite redirige las llamadas `/api` al servidor de Express, que se arranca con `npm run server`.
 
@@ -261,15 +274,15 @@ La fase 1 es local, pero conviene dejarla preparada para migrar sin rehacer la a
 
 **Qué cambiaría en la fase 2:**
 
-| Parte | Fase 1 (local) | Fase 2 (nube) |
-|---|---|---|
-| Base de datos | SQLite (fichero local) | PostgreSQL o SQLite alojado (por ejemplo, Turso). Se reescriben solo los repositorios |
-| Servidor | Express en el portátil | Express en Render, Railway o Fly.io |
-| Interfaz | Servida por Express | Sitio estático en el mismo proveedor u otro |
-| Acceso | Red local, sin login | Autenticación obligatoria |
-| Copias de seguridad | Copiar el fichero `.sqlite` | Copias del proveedor o exportación programada |
-| Arranque | `lanzar.bat` | URL pública |
-| Icono en tablet | PWA apuntando a la IP local | PWA apuntando a la URL pública |
+| Parte               | Fase 1 (local)              | Fase 2 (nube)                                                                         |
+| ------------------- | --------------------------- | ------------------------------------------------------------------------------------- |
+| Base de datos       | SQLite (fichero local)      | PostgreSQL o SQLite alojado (por ejemplo, Turso). Se reescriben solo los repositorios |
+| Servidor            | Express en el portátil      | Express en Render, Railway o Fly.io                                                   |
+| Interfaz            | Servida por Express         | Sitio estático en el mismo proveedor u otro                                           |
+| Acceso              | Red local, sin login        | Autenticación obligatoria                                                             |
+| Copias de seguridad | Copiar el fichero `.sqlite` | Copias del proveedor o exportación programada                                         |
+| Arranque            | `lanzar.bat`                | URL pública                                                                           |
+| Icono en tablet     | PWA apuntando a la IP local | PWA apuntando a la URL pública                                                        |
 
 **Consecuencia práctica:** la API, el modelo de datos, las reglas y la interfaz no cambian. Lo que cambia es dónde corre el servidor, qué base de datos hay detrás y cómo se identifica quién entra.
 

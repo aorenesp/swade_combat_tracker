@@ -44,20 +44,61 @@ async function descargar() {
 </script>
 
 <template>
-  <VBtn prepend-icon="mdi-download" min-height="44" :disabled="deshabilitado || !personajes.length" @click="abrir">Exportar</VBtn>
-  <VDialog v-model="abierto" aria-label="Exportar personajes" :persistent="ocupado" max-width="560" scrollable>
+  <VBtn
+    prepend-icon="mdi-download"
+    min-height="44"
+    :disabled="deshabilitado || !personajes.length"
+    @click="abrir"
+    >Exportar</VBtn
+  >
+  <VDialog
+    v-model="abierto"
+    aria-label="Exportar personajes"
+    :persistent="ocupado"
+    max-width="560"
+    scrollable
+  >
     <VCard title="Exportar personajes">
       <VCardText>
         <VAlert v-if="error" type="error" class="mb-3">{{ error }}</VAlert>
-        <VBtn variant="text" min-height="44" :disabled="ocupado" @click="seleccion.length === personajes.length ? seleccion = [] : marcarTodos()">
-          {{ seleccion.length === personajes.length ? "Desmarcar todos" : "Marcar todos" }}
+        <VBtn
+          variant="text"
+          min-height="44"
+          :disabled="ocupado"
+          @click="
+            seleccion.length === personajes.length
+              ? (seleccion = [])
+              : marcarTodos()
+          "
+        >
+          {{
+            seleccion.length === personajes.length
+              ? "Desmarcar todos"
+              : "Marcar todos"
+          }}
         </VBtn>
-        <VCheckbox v-for="personaje in personajes" :key="personaje.id" v-model="seleccion" :value="personaje.id"
-          :label="`${personaje.nombre} (${tiposPersonaje[personaje.tipo]})`" :disabled="ocupado" hide-details />
+        <VCheckbox
+          v-for="personaje in personajes"
+          :key="personaje.id"
+          v-model="seleccion"
+          :value="personaje.id"
+          :label="`${personaje.nombre} (${tiposPersonaje[personaje.tipo]})`"
+          :disabled="ocupado"
+          hide-details
+        />
       </VCardText>
       <VCardActions class="flex-wrap">
-        <VBtn min-height="44" :disabled="ocupado" @click="abierto = false">Cancelar</VBtn>
-        <VBtn color="primary" min-height="44" :disabled="!seleccion.length" :loading="ocupado" @click="descargar">Descargar JSON</VBtn>
+        <VBtn min-height="44" :disabled="ocupado" @click="abierto = false"
+          >Cancelar</VBtn
+        >
+        <VBtn
+          color="primary"
+          min-height="44"
+          :disabled="!seleccion.length"
+          :loading="ocupado"
+          @click="descargar"
+          >Descargar JSON</VBtn
+        >
       </VCardActions>
     </VCard>
   </VDialog>

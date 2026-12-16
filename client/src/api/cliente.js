@@ -8,7 +8,10 @@ export class ErrorApi extends Error {
   }
 }
 
-export async function solicitarApi(ruta, { metodo = "GET", datos, descarga = false } = {}) {
+export async function solicitarApi(
+  ruta,
+  { metodo = "GET", datos, descarga = false } = {},
+) {
   const opciones = { method: metodo, headers: { Accept: "application/json" } };
   if (datos !== undefined) {
     opciones.headers["Content-Type"] = "application/json";
