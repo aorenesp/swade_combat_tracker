@@ -72,4 +72,4 @@ Lo mantiene el agente `combate-dev`: marca cada tarea al completarla. Las reglas
 - [x] Lista de adversarios, añadir y quitar en el detalle del participante.
 - [x] Navegación a la ficha de un adversario, con enlace "Volver a [nombre]".
 - [x] Revisión de las pruebas del Hito 6.
-- [ ] Comprobación en el navegador, en combate nuevo y en el existente migrado.
+- [x] Comprobación en el navegador, en combate nuevo y en el existente migrado.
