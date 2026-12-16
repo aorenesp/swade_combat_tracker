@@ -1,4 +1,13 @@
 export function crearRepositorioPersonajes(db) {
+  function crear({ nombre, tipo, imagenUrl }) {
+    const resultado = db
+      .prepare(
+        "INSERT INTO personaje (nombre, tipo, imagen_url) VALUES (?, ?, ?)",
+      )
+      .run(nombre, tipo, imagenUrl);
+    return Number(resultado.lastInsertRowid);
+  }
+
   return {
     listar() {
       return db.prepare("SELECT * FROM personaje ORDER BY nombre, id").all();
@@ -8,13 +17,20 @@ export function crearRepositorioPersonajes(db) {
       return db.prepare("SELECT * FROM personaje WHERE id = ?").get(id) ?? null;
     },
 
-    crear({ nombre, tipo, imagenUrl }) {
-      const resultado = db
-        .prepare(
-          "INSERT INTO personaje (nombre, tipo, imagen_url) VALUES (?, ?, ?)",
-        )
-        .run(nombre, tipo, imagenUrl);
-      return Number(resultado.lastInsertRowid);
+    crear,
+
+    buscarPorNombreYTipo(nombre, tipo) {
+      return (
+        db
+          .prepare(
+            "SELECT id FROM personaje WHERE nombre = ? AND tipo = ? LIMIT 1",
+          )
+          .get(nombre, tipo) ?? null
+      );
+    },
+
+    insertarMultiple(procesar) {
+      return db.transaction(procesar).immediate(crear);
     },
 
     actualizar(id, { nombre, tipo, imagenUrl }) {
