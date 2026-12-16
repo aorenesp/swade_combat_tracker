@@ -1,4 +1,4 @@
-# Requisitos: Control de estados de combate para SWADE (v1.5)
+# Requisitos: Control de estados de combate para SWADE (v1.6)
 
 ## 0. Glosario
 
@@ -80,6 +80,14 @@ Todos son **acumulables**: un participante puede tener varios a la vez.
 **Sano** no se almacena: es la ausencia de cualquier otro estado. "Herido 0" es un estado distinto de sano.
 
 Los estados pueden cambiarse en cualquier momento, sin restricciones de orden.
+
+**Guardado de estados:**
+- Cada toque en un chip de estado se aplica al momento y se guarda automáticamente.
+- No hay botones de guardar ni de cancelar. La ficha se cierra con un único control, y cerrarla no descarta ningún cambio.
+- Si un estado se pulsa por error, se vuelve a pulsar para corregirlo. No hace falta deshacer.
+- Los cambios se guardan en el mismo orden en que se pulsan, sin bloquear la pantalla: el chip cambia al instante y el guardado va en segundo plano.
+- Si el guardado falla, el chip vuelve al estado real del servidor y se muestra un aviso breve.
+- "Herido" sigue las mismas reglas: cada valor se guarda al pulsarlo.
 
 ## 5. Pantallas y flujos
 
@@ -166,7 +174,7 @@ Acceso a tres opciones:
 - Datos persistentes entre sesiones.
 - Sin cuentas ni login en esta versión (a valorar más adelante).
 
-## 7. Fuera de alcance (v1.5)
+## 7. Fuera de alcance (v1.6)
 - Turnos y orden de iniciativa (el DJ abre la ficha del participante cuyo turno es).
 - Daño, heridas numéricas (salvo el estado "herido" con valor), bennies, fatiga.
 - Iniciativa con cartas o dados.
@@ -178,6 +186,7 @@ Acceso a tres opciones:
 
 ## 8. Historial de cambios
 
+- **v1.6:** los estados se guardan al pulsar cada chip; desaparecen los botones de guardar y cancelar (sección 4).
 - **v1.5:** navegación entre la ficha de un participante y la de sus adversarios, con enlace de vuelta (sección 5.9).
 - **v1.4:** enfrentamientos entre participantes, simétricos y dentro del mismo combate (secciones 3.5 y 5.9).
 - **v1.3:** importación y exportación de personajes en JSON (sección 5.8), con vista previa y gestión de duplicados.

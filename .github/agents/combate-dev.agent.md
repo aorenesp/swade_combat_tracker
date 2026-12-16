@@ -95,6 +95,18 @@ Referencia: `docs/requisitos.md` secciones 3.5 y 5.9, y `docs/arquitectura.md` s
 - Tras estos cambios, revisar que las pruebas del Hito 6 siguen pasando.
 - Criterio de terminado: `npm test` pasa, `npm run build` sin advertencias, y en el navegador se comprueban el chip, la simetría, la navegación y el enlace de vuelta, tanto en un combate nuevo como en el combate existente ya migrado.
 
+### Hito 10: Guardado de estados al pulsar
+
+Referencia: `docs/requisitos.md` sección 4, "Guardado de estados". Es un cambio de comportamiento: el requisito manda sobre cualquier detalle del Hito 6.
+
+- Eliminar los botones "Guardar estados" y "Cancelar". Cerrar la ventana no descarta nada.
+- Cada toque aplica el cambio al instante en la interfaz y se guarda automáticamente.
+- Cola de guardado: una petición cada vez. Los toques durante una petición en curso se resumen en el estado más reciente, sin enviar las intermedias. No usar llamadas síncronas.
+- Si una petición falla, releer el estado del servidor, mostrarlo en los chips y mostrar un aviso breve en español.
+- "Herido" guarda cada valor al pulsarlo.
+- Reescribir las pruebas del Hito 6 que cubrían "Guardar estados", y añadir pruebas de la cola: último estado guardado, recuperación tras fallo y ausencia de peticiones intermedias.
+- Criterio de terminado: `npm test` pasa, `npm run build` sin advertencias, y en el navegador los cambios múltiples persisten tras recargar la página.
+
 ## Forma de trabajar
 
 - Al terminar cada hito, resume en 3 o 4 líneas qué se ha hecho, qué tests pasan y qué queda pendiente.
