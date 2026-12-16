@@ -56,9 +56,9 @@ Lo mantiene el agente `combate-dev`: marca cada tarea al completarla. Las reglas
 
 ## Hito 9: Enfrentamientos entre participantes
 - [x] Migración de `participante` y creación de `enfrentamiento`, probada sobre una copia de `combate.sqlite`.
-- [ ] Repositorio y servicio de enfrentamientos.
-- [ ] Endpoints de añadir, quitar y lista de adversarios en `GET /api/combates/:id`.
-- [ ] Pruebas de la sección 4.2 de la arquitectura.
+- [x] Repositorio y servicio de enfrentamientos.
+- [x] Endpoints de añadir, quitar y lista de adversarios en `GET /api/combates/:id`.
+- [x] Pruebas de la sección 4.2 de la arquitectura.
 - [ ] Chip "Enzarzado (n)" en la vista del combate y en la de grupo.
 - [ ] Lista de adversarios, añadir y quitar en el detalle del participante.
 - [ ] Navegación a la ficha de un adversario, con enlace "Volver a [nombre]".
