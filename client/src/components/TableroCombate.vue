@@ -1,5 +1,5 @@
 <script setup>
-import { computed, onMounted, ref } from "vue";
+import { computed, onMounted, ref, watch } from "vue";
 import { VAlert } from "vuetify/components/VAlert";
 import { VBtn } from "vuetify/components/VBtn";
 import { VCard, VCardActions, VCardText } from "vuetify/components/VCard";
@@ -10,7 +10,9 @@ import { obtenerCombate } from "../api/combates.js";
 import {
   agregarParticipantes,
   crearGrupo,
+  enfrentarParticipantes,
   guardarEstados,
+  quitarEnfrentamiento,
   quitarGrupo,
   quitarParticipante,
   renombrarReplica,
@@ -36,6 +38,8 @@ const cantidad = ref(1);
 const nombreGrupo = ref("");
 const estados = ref([]);
 const nombreReplica = ref("");
+const pila = ref([]);
+const anadiendoAdversario = ref(false);
 const porId = computed(
   () => new Map(catalogo.value.map((personaje) => [personaje.id, personaje])),
 );
@@ -48,6 +52,34 @@ const grupoActivo = computed(() =>
   props.combate.grupos.find((grupo) => grupo.id === grupoVisible.value),
 );
 const seleccionado = computed(() => porId.value.get(personajeId.value));
+const fichaActual = computed(() =>
+  dialogo.value === "ficha"
+    ? (props.combate.participantes.find(
+        (participante) => participante.id === objetivo.value?.id,
+      ) ?? objetivo.value)
+    : null,
+);
+const adversarios = computed(() => fichaActual.value?.adversarios ?? []);
+const candidatos = computed(() => {
+  if (!fichaActual.value) return [];
+  const yaEnfrentados = new Set(adversarios.value.map(({ id }) => id));
+  return props.combate.participantes
+    .filter(
+      (participante) =>
+        participante.id !== fichaActual.value.id &&
+        !yaEnfrentados.has(participante.id),
+    )
+    .map((participante) => ({
+      id: participante.id,
+      nombre: nombreDe(participante),
+    }));
+});
+const anterior = computed(() => {
+  const entrada = pila.value.at(-1);
+  return entrada
+    ? props.combate.participantes.find(({ id }) => id === entrada.id)
+    : null;
+});
 const duplicable = computed(
   () => seleccionado.value && seleccionado.value.tipo !== "comodin",
 );
@@ -106,8 +138,13 @@ async function cargarCatalogo() {
 
 onMounted(cargarCatalogo);
 
+watch(dialogo, (valor) => {
+  if (valor !== "ficha") pila.value = [];
+});
+
 function abrir(accion, destino = null) {
   errorAccion.value = "";
+  anadiendoAdversario.value = false;
   objetivo.value = destino;
   grupoId.value = accion === "personaje" ? (destino?.id ?? null) : null;
   personajeId.value = null;
@@ -128,6 +165,48 @@ async function actualizar() {
     emit("actualizar", await obtenerCombate(props.combate.id));
   } catch (error) {
     errorActualizacion.value = error.message;
+  }
+}
+
+// La ficha anterior conserva sus cambios sin guardar mientras se visita al adversario.
+function abrirAdversario(adversario) {
+  const destino = props.combate.participantes.find(
+    ({ id }) => id === adversario.id,
+  );
+  if (!destino) return;
+  pila.value.push({
+    id: objetivo.value.id,
+    estados: estados.value,
+    nombreReplica: nombreReplica.value,
+  });
+  abrir("ficha", destino);
+}
+
+function volver() {
+  const entrada = pila.value.pop();
+  const destino = props.combate.participantes.find(
+    ({ id }) => id === entrada?.id,
+  );
+  if (!destino) return;
+  abrir("ficha", destino);
+  estados.value = entrada.estados;
+  nombreReplica.value = entrada.nombreReplica;
+}
+
+async function cambiarAdversario(accion, rivalId) {
+  if (ocupado.value || !rivalId) return;
+  ocupado.value = true;
+  errorAccion.value = "";
+  try {
+    const id = objetivo.value.id;
+    if (accion === "anadir") await enfrentarParticipantes(id, rivalId);
+    else await quitarEnfrentamiento(id, rivalId);
+    anadiendoAdversario.value = false;
+    await actualizar();
+  } catch (error) {
+    errorAccion.value = error.message;
+  } finally {
+    ocupado.value = false;
   }
 }
 
@@ -315,6 +394,17 @@ async function confirmar() {
         >
           <VCardText class="overflow-y-auto">
             <template v-if="dialogo === 'ficha'">
+              <VBtn
+                v-if="anterior"
+                type="button"
+                variant="text"
+                prepend-icon="mdi-arrow-left"
+                min-height="44"
+                class="mb-2"
+                :disabled="ocupado"
+                @click="volver"
+                >Volver a {{ nombreDe(anterior) }}</VBtn
+              >
               <img
                 v-if="porId.get(objetivo.personaje_id)?.imagen_url"
                 :src="porId.get(objetivo.personaje_id).imagen_url"
@@ -343,6 +433,56 @@ async function confirmar() {
                 >
               </template>
               <SelectorEstados v-model="estados" :deshabilitado="ocupado" />
+              <section class="mt-4" aria-label="Adversarios">
+                <h3 class="text-subtitle-1 mb-2">Adversarios</h3>
+                <p v-if="!adversarios.length">Sin adversarios.</p>
+                <ul v-else class="lista-adversarios">
+                  <li
+                    v-for="adversario in adversarios"
+                    :key="adversario.id"
+                    class="d-flex align-center ga-1"
+                  >
+                    <VBtn
+                      type="button"
+                      variant="text"
+                      min-height="44"
+                      class="me-auto text-none"
+                      :disabled="ocupado"
+                      @click="abrirAdversario(adversario)"
+                      >{{ adversario.nombre }}</VBtn
+                    >
+                    <VBtn
+                      type="button"
+                      icon="mdi-minus"
+                      size="44"
+                      variant="text"
+                      :aria-label="`Quitar a ${adversario.nombre} como adversario`"
+                      :disabled="ocupado"
+                      @click="cambiarAdversario('quitar', adversario.id)"
+                    />
+                  </li>
+                </ul>
+                <VBtn
+                  v-if="!anadiendoAdversario"
+                  type="button"
+                  variant="tonal"
+                  prepend-icon="mdi-sword-cross"
+                  min-height="44"
+                  :disabled="ocupado || !candidatos.length"
+                  @click="anadiendoAdversario = true"
+                  >Añadir adversario</VBtn
+                >
+                <VSelect
+                  v-else
+                  label="Nuevo adversario"
+                  :items="candidatos"
+                  item-title="nombre"
+                  item-value="id"
+                  :model-value="null"
+                  :disabled="ocupado"
+                  @update:model-value="cambiarAdversario('anadir', $event)"
+                />
+              </section>
             </template>
             <template v-else-if="dialogo === 'personaje'">
               <VSelect
@@ -416,6 +556,10 @@ async function confirmar() {
 }
 .formulario-dialogo {
   min-height: 0;
+}
+.lista-adversarios {
+  list-style: none;
+  padding: 0;
 }
 .retrato-grande {
   width: min(100%, 240px);

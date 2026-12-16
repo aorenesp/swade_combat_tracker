@@ -61,6 +61,13 @@ defineEmits(["abrir", "quitar"]);
             {{ etiquetasEstado[estado.estado]
             }}{{ estado.estado === "herido" ? ` ${estado.valor}` : "" }}
           </VChip>
+          <VChip
+            v-if="participante.adversarios?.length"
+            size="small"
+            prepend-icon="mdi-sword-cross"
+          >
+            Enzarzado ({{ participante.adversarios.length }})
+          </VChip>
         </div>
       </div>
       <VBtn

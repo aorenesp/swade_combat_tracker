@@ -42,3 +42,16 @@ export function crearGrupo(combateId, nombre) {
 export function quitarGrupo(id) {
   return solicitarApi(`/grupos/${id}`, { metodo: "DELETE" });
 }
+
+export function enfrentarParticipantes(id, rivalId) {
+  return solicitarApi(`/participantes/${id}/enfrentamientos`, {
+    metodo: "POST",
+    datos: { rivalId },
+  });
+}
+
+export function quitarEnfrentamiento(id, rivalId) {
+  return solicitarApi(`/participantes/${id}/enfrentamientos/${rivalId}`, {
+    metodo: "DELETE",
+  });
+}
