@@ -1,6 +1,6 @@
-import { readFileSync } from "node:fs";
 import Database from "better-sqlite3";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { aplicarMigraciones } from "../server/db/migraciones.js";
 import { sembrarDatosEjemplo } from "../server/db/seed.js";
 import { crearRepositorioCombates } from "../server/repositorios/combates.js";
 import { crearRepositorioGrupos } from "../server/repositorios/grupos.js";
@@ -20,9 +20,7 @@ import { crearServicioPersonajes } from "../server/services/personajes.js";
 function crearContexto() {
   const db = new Database(":memory:");
   db.pragma("foreign_keys = ON");
-  db.exec(
-    readFileSync(new URL("../server/db/schema.sql", import.meta.url), "utf8"),
-  );
+  aplicarMigraciones(db);
 
   const repositorios = {
     combates: crearRepositorioCombates(db),

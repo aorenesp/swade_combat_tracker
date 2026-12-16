@@ -1,8 +1,8 @@
 import { once } from "node:events";
-import { readFileSync } from "node:fs";
 import Database from "better-sqlite3";
 import { afterEach, beforeEach, expect, it } from "vitest";
 import { crearApp } from "../server/app.js";
+import { aplicarMigraciones } from "../server/db/migraciones.js";
 
 let db;
 let servidor;
@@ -11,9 +11,7 @@ let base;
 beforeEach(async () => {
   db = new Database(":memory:");
   db.pragma("foreign_keys = ON");
-  db.exec(
-    readFileSync(new URL("../server/db/schema.sql", import.meta.url), "utf8"),
-  );
+  aplicarMigraciones(db);
   servidor = crearApp(db).listen(0, "127.0.0.1");
   await once(servidor, "listening");
   base = `http://127.0.0.1:${servidor.address().port}/api`;

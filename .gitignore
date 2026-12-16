@@ -3,5 +3,6 @@
 node_modules/
 .env
 *.sqlite
+*.sqlite.bak-*
 client/dist/
 npm-debug.log*
