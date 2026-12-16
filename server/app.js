@@ -7,10 +7,12 @@ import { crearRepositorioParticipantes } from "./repositorios/participantes.js";
 import { crearRepositorioPersonajes } from "./repositorios/personajes.js";
 import { crearServicioCombates } from "./services/combates.js";
 import { crearServicioGrupos } from "./services/grupos.js";
+import { crearServicioImportacion } from "./services/importacion.js";
 import { crearServicioParticipantes } from "./services/participantes.js";
 import { crearServicioPersonajes } from "./services/personajes.js";
 import { rutasCombates } from "./routes/combates.js";
 import { rutasGrupos } from "./routes/grupos.js";
+import { rutasIntercambioPersonajes } from "./routes/intercambioPersonajes.js";
 import { rutasParticipantes } from "./routes/participantes.js";
 import { rutasPersonajes } from "./routes/personajes.js";
 import { responderError } from "./routes/comunes.js";
@@ -21,7 +23,6 @@ const carpetaCliente = fileURLToPath(
 
 export function crearApp(db) {
   const app = express();
-  app.use(express.json());
 
   const repositorios = {
     personajes: crearRepositorioPersonajes(db),
@@ -29,6 +30,11 @@ export function crearApp(db) {
     grupos: crearRepositorioGrupos(db),
     participantes: crearRepositorioParticipantes(db),
   };
+  app.use(
+    "/api/personajes",
+    rutasIntercambioPersonajes(crearServicioImportacion(repositorios)),
+  );
+  app.use(express.json());
   app.use(
     "/api/personajes",
     rutasPersonajes(crearServicioPersonajes(repositorios)),

@@ -65,7 +65,7 @@ Avanza en orden. No empieces un hito hasta que el anterior esté terminado, prob
 Referencia: `docs/requisitos.md` sección 5.8 y `docs/arquitectura.md` sección 4.1. Solo personajes; nunca combates.
 - [x] Servicio `server/services/importacion.js`: validación de cabecera (`formato` y `version`) y de cada personaje, clasificación de duplicados (mismo nombre y tipo) y escritura en una sola transacción.
 - [x] Repositorio: `buscarPorNombreYTipo` e inserción múltiple dentro de la transacción.
-- [ ] Endpoints: `GET /api/personajes/exportacion?ids=`, `POST /api/personajes/importacion/previa` y `POST /api/personajes/importacion`. El límite de 1 MB solo en estas rutas.
+- [x] Endpoints: `GET /api/personajes/exportacion?ids=`, `POST /api/personajes/importacion/previa` y `POST /api/personajes/importacion`. El límite de 1 MB solo en estas rutas.
 - [ ] La confirmación vuelve a validar y a comprobar duplicados en el servidor; si aparece un duplicado no previsto, responde `409` y no importa nada.
 - [ ] Interfaz: `ExportarPersonajes` (listado con checks, todos marcados por defecto) e `ImportarPersonajes` (vista previa con saltar o cambiar nombre).
 - [ ] Pruebas: ida y vuelta, duplicados, filas inválidas, cabecera incorrecta, `409` por duplicado tardío, fallo a mitad de escritura y fichero por encima del límite.
