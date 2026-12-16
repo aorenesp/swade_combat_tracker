@@ -1,4 +1,4 @@
-# Arquitectura técnica: Control de estados de combate para SWADE (v1.3)
+# Arquitectura técnica: Control de estados de combate para SWADE (v1.4)
 
 Documento complementario de los requisitos (`requisitos.md`). Describe cómo se construye la aplicación, no qué hace.
 
@@ -159,6 +159,56 @@ Todas las respuestas en JSON. Prefijo `/api`.
 
 Se prefiere reemplazar la lista completa para que el cliente no tenga que gestionar cada cambio por separado.
 
+## 4.1 Importación y exportación de personajes
+
+**Formato del fichero (JSON):**
+
+```json
+{
+  "formato": "combate-personajes",
+  "version": 1,
+  "exportado": "2026-12-16T09:50:00Z",
+  "personajes": [
+    { "nombre": "Pirata", "tipo": "extra", "imagen_url": "https://ejemplo.com/pirata.png" }
+  ]
+}
+```
+
+- `formato` y `version` son obligatorios. Si el formato no coincide o la versión no se reconoce, se rechaza el fichero.
+- `exportado` es solo informativo.
+- Cada personaje se valida con las mismas reglas del catálogo: nombre obligatorio, tipo dentro de los cuatro valores, URL de imagen solo `http` o `https`.
+
+**Endpoints:**
+
+- `GET /api/personajes/exportacion?ids=1,2,3`: devuelve el JSON como descarga (`Content-Disposition: attachment`). Sin `ids`, exporta todo el catálogo. Si algún ID no existe, responde `400`.
+- `POST /api/personajes/importacion/previa`: recibe el contenido del fichero (límite de 1 MB) y devuelve cada personaje con su estado: `nuevo`, `duplicado` o `no_valido`, con el motivo. No escribe nada.
+- `POST /api/personajes/importacion`: recibe las decisiones del director como una lista de `{ nombre, tipo, imagen_url, accion, nombreNuevo? }`, donde `accion` es `importar`, `saltar` o `renombrar`. Devuelve `{ importados, omitidos, noValidos }`.
+
+**Reglas de la confirmación:**
+
+- El servidor no confía en la vista previa: vuelve a validar cada fila y a comprobar los duplicados dentro de la transacción.
+- Si aparece un duplicado que la vista previa no mostraba, incluido el nombre nuevo de un renombrado, la operación se rechaza con `409` y no se importa nada.
+- Todo se escribe en una única transacción.
+
+**Piezas por capa:**
+
+- **Repositorio** (`server/repositorios/personajes.js`): se añade `buscarPorNombreYTipo(nombre, tipo)` y una inserción múltiple dentro de la transacción.
+- **Servicio** (`server/services/importacion.js`): valida la cabecera y las filas (reutilizando `validaciones.js`), clasifica los duplicados y ejecuta la transacción.
+- **Rutas**: el límite de 1 MB se aplica solo a estas rutas, no a toda la API.
+- **Interfaz**: componentes `ExportarPersonajes` (listado con checks) e `ImportarPersonajes` (vista previa con las decisiones por personaje).
+
+**Lo que no se hace:** el `.sqlite` de otro director nunca se abre. Solo se intercambia el JSON.
+
+**Pruebas:**
+
+- Ida y vuelta: exportar y volver a importar en una base vacía produce los mismos personajes.
+- Duplicados detectados en la vista previa, y las acciones saltar y renombrar funcionan.
+- Filas inválidas rechazadas sin afectar a las demás.
+- Cabecera o versión incorrecta: error claro, sin escribir nada.
+- Duplicado aparecido entre la vista previa y la confirmación: `409` y ningún personaje importado.
+- Fallo a mitad de la escritura: no queda nada importado.
+- Fichero por encima del límite: rechazo con mensaje claro.
+
 ## 5. Interfaz
 
 - **Framework:** Vuetify 3, con tema claro y oscuro. Se configura una vez en `plugins/vuetify.js`.
@@ -237,6 +287,7 @@ La fase 1 es local, pero conviene dejarla preparada para migrar sin rehacer la a
 
 ## 12. Historial de cambios
 
+- **v1.4:** importación y exportación de personajes en JSON (sección 4.1); tres endpoints nuevos; el `.sqlite` de otros directores no se lee.
 - **v1.3:** clave compuesta `(combate_id, grupo_id)` para garantizar que el grupo es del mismo combate; validación equivalente en el servicio; prueba asociada; el seed se ejecuta solo con la base de datos vacía. Se corrige la explicación sobre la regla de grupos, que aplica al participante y no al personaje del catálogo.
 - **v1.2:** preparación para la fase 2 (nube).
 - **v1.1:** Vuetify, datos de ejemplo, arranque y acceso.

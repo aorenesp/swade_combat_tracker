@@ -1,4 +1,4 @@
-# Requisitos: Control de estados de combate para SWADE (v1.2)
+# Requisitos: Control de estados de combate para SWADE (v1.3)
 
 ## 0. Glosario
 
@@ -115,6 +115,26 @@ Acceso a tres opciones:
 - Desde aquí se puede cambiar el estado de cada miembro y, si se desea, su nombre.
 - El botón "+" de esta vista (o el de la ficha del grupo) añade participantes al grupo, aplicando las mismas reglas de la sección 5.5. Si el personaje ya está en otro grupo del mismo combate, solo se puede añadir como réplica nueva, nunca como el mismo participante.
 
+## 5.8 Importar y exportar personajes
+
+**Exportar**
+- Desde la pantalla de Personajes, botón "Exportar".
+- Se muestra el listado completo de personajes, con nombre y un check para incluirlo en la exportación. Todos vienen marcados por defecto, con un botón para marcar o desmarcar todos.
+- Al confirmar, se descarga un fichero JSON con los personajes marcados.
+- El fichero incluye solo nombre, tipo e imagen. No incluye combates, grupos ni estados.
+
+**Importar**
+- Desde la pantalla de Personajes, botón "Importar", que permite elegir un fichero JSON.
+- Antes de guardar nada, se muestra una vista previa con todos los personajes del fichero. Cada uno aparece como nuevo, duplicado o no válido, con el motivo si no es válido.
+- Un duplicado es un personaje que ya existe en la base con el mismo nombre y el mismo tipo. Se marca de forma visible y el director elige:
+  - **Saltar** (opción por defecto).
+  - **Cambiar nombre**, con un campo editable que propone "Nombre (importado)".
+- Los personajes nuevos se importan por defecto, y el director puede desmarcarlos.
+- Al confirmar, se importa todo lo seleccionado de una sola vez: si algo falla, no se importa nada.
+- Al terminar, se muestra un resumen: importados, omitidos y no válidos.
+- Si el fichero no tiene el formato esperado, se muestra un error claro y no se modifica nada.
+- No se importan combates. El fichero de origen nunca se abre como base de datos.
+
 ## 6. Requisitos no funcionales
 - Usable desde móvil, tablet y ordenador. Pensado para usarse sentado a la mesa de juego.
 - Pocos toques para las acciones frecuentes (cambiar estado, añadir o quitar participantes).
@@ -122,11 +142,18 @@ Acceso a tres opciones:
 - Datos persistentes entre sesiones.
 - Sin cuentas ni login en esta versión (a valorar más adelante).
 
-## 7. Fuera de alcance (v1.2)
+## 7. Fuera de alcance (v1.3)
 - Turnos y orden de iniciativa (el DJ abre la ficha del participante cuyo turno es).
 - Daño, heridas numéricas (salvo el estado "herido" con valor), bennies, fatiga.
 - Iniciativa con cartas o dados.
 - Registro (log) del combate.
+- Importar o exportar combates completos (solo se importan personajes).
 - Mapas, posiciones o niebla de guerra.
 - Vista de jugadores.
 - Varios usuarios o sincronización en tiempo real.
+
+## 8. Historial de cambios
+
+- **v1.3:** importación y exportación de personajes en JSON (sección 5.8), con vista previa y gestión de duplicados.
+- **v1.2:** glosario y aclaración sobre réplicas y grupos.
+- **v1.1:** estado "Espera" y ajustes del flujo de pantallas.
