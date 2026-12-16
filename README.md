@@ -58,6 +58,7 @@ La app registra estados; el orden de iniciativa, los turnos, el daño y los benn
 
 ## Compartir el proyecto o llevarte tus datos
 
+- **Para compartir solo personajes:** en **Personajes → Exportar**, marca las fichas que quieras compartir y pulsa **Descargar JSON**. En el otro equipo, abre **Personajes → Importar**, selecciona ese JSON y revisa la vista previa antes de confirmar. Los duplicados se saltan por defecto; también puedes cambiarles el nombre. El fichero no incluye combates, grupos ni estados.
 - **Para que otra persona empiece de cero:** envíale un ZIP del código, con `package.json`, `package-lock.json`, `client`, `server`, `scripts` y este README. Excluye `node_modules`, `client/dist`, `.env` y cualquier base SQLite (`*.sqlite` y sus archivos auxiliares, si los hay). En el otro equipo se sigue la primera instalación.
 - **Para seguir con tus personajes y combates en otro equipo:** detén el servidor en ambos equipos. Haz una copia de seguridad y copia `server\db\combate.sqlite` a la misma ubicación en el destino **antes de arrancar**. Si el destino ya tiene una base, guárdala aparte: reemplazarla no mezcla los datos. Si configuraste `DB_PATH`, copia el archivo de esa ruta y ajusta la configuración en el equipo nuevo. Una sesión iniciada con una base temporal guarda sus datos allí, no en la ruta por defecto.
 

@@ -4,6 +4,8 @@ import { VAlert } from "vuetify/components/VAlert";
 import { VBtn } from "vuetify/components/VBtn";
 import { VList, VListItem } from "vuetify/components/VList";
 import { listarPersonajes } from "../api/personajes.js";
+import ExportarPersonajes from "../components/ExportarPersonajes.vue";
+import ImportarPersonajes from "../components/ImportarPersonajes.vue";
 import { tiposPersonaje } from "../personajes/tipos.js";
 
 const personajes = ref([]);
@@ -37,14 +39,25 @@ onMounted(cargar);
   </VBtn>
   <div class="d-flex flex-wrap align-center justify-space-between ga-3 mb-4">
     <h1 class="text-h5">Personajes</h1>
-    <VBtn
-      to="/personajes/nuevo"
-      prepend-icon="mdi-plus"
-      color="primary"
-      min-height="44"
-    >
-      Nuevo personaje
-    </VBtn>
+    <div class="d-flex flex-wrap ga-2">
+      <ImportarPersonajes
+        :personajes="personajes"
+        :deshabilitado="cargando || Boolean(errorCarga)"
+        @actualizar="cargar"
+      />
+      <ExportarPersonajes
+        :personajes="personajes"
+        :deshabilitado="cargando || Boolean(errorCarga)"
+      />
+      <VBtn
+        to="/personajes/nuevo"
+        prepend-icon="mdi-plus"
+        color="primary"
+        min-height="44"
+      >
+        Nuevo personaje
+      </VBtn>
+    </div>
   </div>
   <p v-if="cargando" role="status">Cargando personajes...</p>
   <VAlert v-else-if="errorCarga" type="error">

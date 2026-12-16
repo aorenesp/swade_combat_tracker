@@ -67,7 +67,7 @@ Referencia: `docs/requisitos.md` sección 5.8 y `docs/arquitectura.md` sección 
 - [x] Repositorio: `buscarPorNombreYTipo` e inserción múltiple dentro de la transacción.
 - [x] Endpoints: `GET /api/personajes/exportacion?ids=`, `POST /api/personajes/importacion/previa` y `POST /api/personajes/importacion`. El límite de 1 MB solo en estas rutas.
 - [x] La confirmación vuelve a validar y a comprobar duplicados en el servidor; si aparece un duplicado no previsto, responde `409` y no importa nada.
-- [ ] Interfaz: `ExportarPersonajes` (listado con checks, todos marcados por defecto) e `ImportarPersonajes` (vista previa con saltar o cambiar nombre).
+- [x] Interfaz: `ExportarPersonajes` (listado con checks, todos marcados por defecto) e `ImportarPersonajes` (vista previa con saltar o cambiar nombre y aviso de nombre ocupado).
 - [x] Pruebas: ida y vuelta, duplicados, vista previa sin escritura, filas inválidas, cabecera incorrecta, `409` por duplicado tardío, fallo a mitad de escritura y fichero por encima del límite.
 - Criterio de terminado: `npm test` pasa, `npm run build` sin advertencias, y la importación y exportación comprobadas en el navegador con un fichero real.
 

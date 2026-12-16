@@ -278,7 +278,6 @@ La fase 1 es local, pero conviene dejarla preparada para migrar sin rehacer la a
 - Despliegue en la nube, cuentas de usuario y sincronización entre dispositivos.
 - Autenticación.
 - Varios usuarios simultáneos.
-- Exportación e importación en JSON (prevista para más adelante).
 - Mac y Linux en el acceso directo (se puede añadir después con un script equivalente).
 
 ## 11. Preguntas abiertas
