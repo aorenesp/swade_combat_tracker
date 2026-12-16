@@ -25,7 +25,9 @@ export function crearServicioCombates({
     obtenerCompleto(id) {
       const combate = obtener(id);
       const lista = participantes.listarPorCombate(id);
-      const porId = new Map(lista.map((participante) => [participante.id, participante]));
+      const porId = new Map(
+        lista.map((participante) => [participante.id, participante]),
+      );
       const nombres = new Map(
         lista.map((participante) => [
           participante.id,
@@ -35,7 +37,9 @@ export function crearServicioCombates({
           ),
         ]),
       );
-      const adversarios = new Map(lista.map((participante) => [participante.id, []]));
+      const adversarios = new Map(
+        lista.map((participante) => [participante.id, []]),
+      );
       for (const pareja of enfrentamientos.listarPorCombate(id)) {
         const { participante_a: a, participante_b: b } = pareja;
         if (!porId.has(a) || !porId.has(b)) continue;

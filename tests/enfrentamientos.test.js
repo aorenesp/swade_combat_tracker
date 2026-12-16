@@ -121,9 +121,9 @@ describe("Enfrentamientos", () => {
         }),
       ).toMatchObject({ codigo: "YA_ENFRENTADOS" });
     }
-    expect(db.prepare("SELECT COUNT(*) FROM enfrentamiento").pluck().get()).toBe(
-      1,
-    );
+    expect(
+      db.prepare("SELECT COUNT(*) FROM enfrentamiento").pluck().get(),
+    ).toBe(1);
   });
 
   it("rechaza con 400 al propio participante, rivales inexistentes, de otro combate o sin rival", async () => {
@@ -137,9 +137,9 @@ describe("Enfrentamientos", () => {
     await pedir("POST", "/participantes/9999/enfrentamientos", 404, {
       rivalId: pirata1.id,
     });
-    expect(db.prepare("SELECT COUNT(*) FROM enfrentamiento").pluck().get()).toBe(
-      0,
-    );
+    expect(
+      db.prepare("SELECT COUNT(*) FROM enfrentamiento").pluck().get(),
+    ).toBe(0);
   });
 
   it("la base de datos también rechaza una pareja de combates distintos", async () => {
@@ -188,9 +188,9 @@ describe("Enfrentamientos", () => {
       });
     }
     await pedir("DELETE", `/participantes/${pirata1.id}`, 200);
-    expect(db.prepare("SELECT COUNT(*) FROM enfrentamiento").pluck().get()).toBe(
-      0,
-    );
+    expect(
+      db.prepare("SELECT COUNT(*) FROM enfrentamiento").pluck().get(),
+    ).toBe(0);
     expect(await adversariosDe(combateA.id, cap.id)).toEqual([]);
   });
 
@@ -206,12 +206,9 @@ describe("Enfrentamientos", () => {
       { personajeId: pirata.id, cantidad: 2 },
     );
     for (const miembro of miembros) {
-      await pedir(
-        "POST",
-        `/participantes/${cap.id}/enfrentamientos`,
-        201,
-        { rivalId: miembro.id },
-      );
+      await pedir("POST", `/participantes/${cap.id}/enfrentamientos`, 201, {
+        rivalId: miembro.id,
+      });
     }
     await pedir("POST", `/participantes/${pirata1.id}/enfrentamientos`, 201, {
       rivalId: miembros[0].id,
@@ -223,9 +220,13 @@ describe("Enfrentamientos", () => {
     expect(combate.participantes.map(({ id }) => id)).not.toContain(
       miembros[0].id,
     );
-    expect(combate.participantes.every(({ adversarios }) => adversarios.length === 0)).toBe(true);
-    expect(db.prepare("SELECT COUNT(*) FROM enfrentamiento").pluck().get()).toBe(
-      0,
-    );
+    expect(
+      combate.participantes.every(
+        ({ adversarios }) => adversarios.length === 0,
+      ),
+    ).toBe(true);
+    expect(
+      db.prepare("SELECT COUNT(*) FROM enfrentamiento").pluck().get(),
+    ).toBe(0);
   });
 });

@@ -51,9 +51,7 @@ export function crearServicioEnfrentamientos({
       const rival = participantes.obtenerPorId(rivalId);
       if (!rival) throw new ValidacionError("El adversario no existe.");
       if (rival.combate_id !== participante.combate_id) {
-        throw new ValidacionError(
-          "El adversario pertenece a otro combate.",
-        );
+        throw new ValidacionError("El adversario pertenece a otro combate.");
       }
 
       const [menor, mayor] = ordenar(id, rivalId);
