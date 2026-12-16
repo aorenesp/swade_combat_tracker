@@ -62,3 +62,11 @@ export class GrupoDeOtroCombateError extends ConflictoError {
     });
   }
 }
+
+export class YaEnfrentadosError extends ConflictoError {
+  constructor() {
+    super("Los participantes ya son adversarios.", {
+      codigo: "YA_ENFRENTADOS",
+    });
+  }
+}
