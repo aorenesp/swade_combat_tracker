@@ -38,6 +38,7 @@ const stubs = {
   VIcon: true,
   VTooltip: contenedor,
   VTextField: true,
+  VSnackbar: true,
   VDialog: {
     props: ["modelValue"],
     template: "<div><div v-if='modelValue' role='dialog'><slot /></div></div>",

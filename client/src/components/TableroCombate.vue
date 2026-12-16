@@ -5,6 +5,7 @@ import { VBtn } from "vuetify/components/VBtn";
 import { VCard, VCardActions, VCardText } from "vuetify/components/VCard";
 import { VDialog } from "vuetify/components/VDialog";
 import { VSelect } from "vuetify/components/VSelect";
+import { VSnackbar } from "vuetify/components/VSnackbar";
 import { VTextField } from "vuetify/components/VTextField";
 import { obtenerCombate } from "../api/combates.js";
 import {
@@ -18,6 +19,7 @@ import {
   renombrarReplica,
 } from "../api/participantes.js";
 import { listarPersonajes } from "../api/personajes.js";
+import { crearColaGuardado } from "../participantes/colaGuardado.js";
 import FichaParticipante from "./FichaParticipante.vue";
 import IconoTipoPersonaje from "./IconoTipoPersonaje.vue";
 import SelectorEstados from "./SelectorEstados.vue";
@@ -40,6 +42,7 @@ const estados = ref([]);
 const nombreReplica = ref("");
 const pila = ref([]);
 const anadiendoAdversario = ref(false);
+const avisoGuardado = ref(false);
 const porId = computed(
   () => new Map(catalogo.value.map((personaje) => [personaje.id, personaje])),
 );
@@ -138,6 +141,48 @@ async function cargarCatalogo() {
 
 onMounted(cargarCatalogo);
 
+const copiarEstados = (lista) =>
+  lista.map(({ estado, valor }) =>
+    estado === "herido" ? { estado, valor } : { estado },
+  );
+
+function reponerEstados(combate, id) {
+  const participante = combate.participantes.find((item) => item.id === id);
+  if (participante && dialogo.value === "ficha" && objetivo.value?.id === id)
+    estados.value = copiarEstados(participante.estados);
+}
+
+const cola = crearColaGuardado({
+  guardar: guardarEstados,
+  async alFallar(id) {
+    errorActualizacion.value = "";
+    try {
+      const actual = await obtenerCombate(props.combate.id);
+      emit("actualizar", actual);
+      reponerEstados(actual, id);
+    } catch (error) {
+      errorActualizacion.value = error.message;
+    }
+    avisoGuardado.value = true;
+  },
+  async alVaciar() {
+    errorActualizacion.value = "";
+    try {
+      const actual = await obtenerCombate(props.combate.id);
+      emit("actualizar", actual);
+      if (!cola.ocupada() && objetivo.value)
+        reponerEstados(actual, objetivo.value.id);
+    } catch (error) {
+      errorActualizacion.value = error.message;
+    }
+  },
+});
+
+function cambiarEstados(nuevos) {
+  estados.value = nuevos;
+  cola.encolar(objetivo.value.id, nuevos);
+}
+
 watch(dialogo, (valor) => {
   if (valor !== "ficha") pila.value = [];
 });
@@ -151,9 +196,7 @@ function abrir(accion, destino = null) {
   cantidad.value = 1;
   nombreGrupo.value = "";
   if (accion === "ficha") {
-    estados.value = destino.estados.map(({ estado, valor }) =>
-      estado === "herido" ? { estado, valor } : { estado },
-    );
+    estados.value = copiarEstados(destino.estados);
     nombreReplica.value = destino.nombre ?? "";
   }
   dialogo.value = accion;
@@ -168,7 +211,6 @@ async function actualizar() {
   }
 }
 
-// La ficha anterior conserva sus cambios sin guardar mientras se visita al adversario.
 function abrirAdversario(adversario) {
   const destino = props.combate.participantes.find(
     ({ id }) => id === adversario.id,
@@ -176,7 +218,6 @@ function abrirAdversario(adversario) {
   if (!destino) return;
   pila.value.push({
     id: objetivo.value.id,
-    estados: estados.value,
     nombreReplica: nombreReplica.value,
   });
   abrir("ficha", destino);
@@ -189,7 +230,6 @@ function volver() {
   );
   if (!destino) return;
   abrir("ficha", destino);
-  estados.value = entrada.estados;
   nombreReplica.value = entrada.nombreReplica;
 }
 
@@ -227,7 +267,8 @@ async function guardarNombre() {
 }
 
 async function confirmar() {
-  if (ocupado.value || !puedeConfirmar.value) return;
+  if (dialogo.value === "ficha" || ocupado.value || !puedeConfirmar.value)
+    return;
   ocupado.value = true;
   errorAccion.value = "";
   try {
@@ -249,9 +290,6 @@ async function confirmar() {
       case "quitarGrupo":
         await quitarGrupo(objetivo.value.id);
         if (grupoVisible.value === objetivo.value.id) grupoVisible.value = null;
-        break;
-      case "ficha":
-        await guardarEstados(objetivo.value.id, estados.value);
         break;
     }
     dialogo.value = null;
@@ -432,7 +470,10 @@ async function confirmar() {
                   >Guardar nombre</VBtn
                 >
               </template>
-              <SelectorEstados v-model="estados" :deshabilitado="ocupado" />
+              <SelectorEstados
+                :model-value="estados"
+                @update:model-value="cambiarEstados"
+              />
               <section class="mt-4" aria-label="Adversarios">
                 <h3 class="text-subtitle-1 mb-2">Adversarios</h3>
                 <p v-if="!adversarios.length">Sin adversarios.</p>
@@ -520,7 +561,12 @@ async function confirmar() {
             <p v-else>¿Quitar a «{{ nombreDe(objetivo) }}» del combate?</p>
             <VAlert v-if="errorAccion" type="error">{{ errorAccion }}</VAlert>
           </VCardText>
-          <VCardActions class="flex-wrap">
+          <VCardActions v-if="dialogo === 'ficha'">
+            <VBtn type="button" min-height="44" @click="dialogo = null"
+              >Cerrar</VBtn
+            >
+          </VCardActions>
+          <VCardActions v-else class="flex-wrap">
             <VBtn min-height="44" :disabled="ocupado" @click="dialogo = null"
               >Cancelar</VBtn
             >
@@ -536,15 +582,16 @@ async function confirmar() {
                   ? "Confirmar"
                   : dialogo === "grupo"
                     ? "Crear grupo"
-                    : dialogo === "ficha"
-                      ? "Guardar estados"
-                      : "Añadir"
+                    : "Añadir"
               }}
             </VBtn>
           </VCardActions>
         </form>
       </VCard>
     </VDialog>
+    <VSnackbar v-model="avisoGuardado" timeout="4000" color="error">
+      No se pudo guardar el estado. Se muestra el estado actual.
+    </VSnackbar>
   </section>
 </template>
 
