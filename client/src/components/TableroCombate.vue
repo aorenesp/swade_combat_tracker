@@ -433,15 +433,14 @@ async function confirmar() {
           <VCardText class="overflow-y-auto">
             <template v-if="dialogo === 'ficha'">
               <VBtn
-                v-if="anterior"
                 type="button"
                 variant="text"
                 prepend-icon="mdi-arrow-left"
                 min-height="44"
                 class="mb-2"
                 :disabled="ocupado"
-                @click="volver"
-                >Volver a {{ nombreDe(anterior) }}</VBtn
+                @click="anterior ? volver() : (dialogo = null)"
+                >{{ anterior ? `Volver a ${nombreDe(anterior)}` : "Volver" }}</VBtn
               >
               <img
                 v-if="porId.get(objetivo.personaje_id)?.imagen_url"
@@ -561,12 +560,7 @@ async function confirmar() {
             <p v-else>¿Quitar a «{{ nombreDe(objetivo) }}» del combate?</p>
             <VAlert v-if="errorAccion" type="error">{{ errorAccion }}</VAlert>
           </VCardText>
-          <VCardActions v-if="dialogo === 'ficha'">
-            <VBtn type="button" min-height="44" @click="dialogo = null"
-              >Cerrar</VBtn
-            >
-          </VCardActions>
-          <VCardActions v-else class="flex-wrap">
+          <VCardActions v-if="dialogo !== 'ficha'" class="flex-wrap">
             <VBtn min-height="44" :disabled="ocupado" @click="dialogo = null"
               >Cancelar</VBtn
             >

@@ -89,17 +89,18 @@ beforeEach(() => {
 });
 
 describe("Guardado de estados al pulsar", () => {
-  it("la ficha no tiene Guardar estados ni Cancelar y se cierra con Cerrar sin descartar", async () => {
+  it("la ficha no tiene Guardar estados ni Cancelar y se cierra con Volver sin descartar", async () => {
     guardarEstados.mockResolvedValue({});
     const vista = await abrirFicha();
     const textos = vista.findAll('[role="dialog"] button').map((b) => b.text());
-    expect(textos).toContain("Cerrar");
+    expect(textos).toContain("Volver");
+    expect(textos).not.toContain("Cerrar");
     expect(textos).not.toContain("Guardar estados");
     expect(textos).not.toContain("Cancelar");
     await chip(vista, "Espera").trigger("click");
     await vista
       .findAll('[role="dialog"] button')
-      .find((b) => b.text() === "Cerrar")
+      .find((b) => b.text() === "Volver")
       .trigger("click");
     expect(vista.find('[role="dialog"]').exists()).toBe(false);
     await flushPromises();
