@@ -148,14 +148,16 @@ describe("Adversarios en la ficha", () => {
     await pulsar(vista, "Pirata 2");
     expect(dialogo(vista).text()).toContain("Volver a Pirata 1");
     expect(
-      dialogo(vista).find('[aria-label="Quitar a Pirata 1 como adversario"]')
+      dialogo(vista)
+        .find('[aria-label="Quitar a Pirata 1 como adversario"]')
         .exists(),
     ).toBe(true);
 
     await pulsar(vista, "Volver a Pirata 1");
     expect(dialogo(vista).text()).not.toContain("Volver a");
     expect(
-      dialogo(vista).find('[aria-label="Quitar a Pirata 2 como adversario"]')
+      dialogo(vista)
+        .find('[aria-label="Quitar a Pirata 2 como adversario"]')
         .exists(),
     ).toBe(true);
   });
