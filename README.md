@@ -26,6 +26,36 @@ La instalación necesita Internet para descargar dependencias. En PowerShell, si
 
 En el primer arranque con una base vacía se crean algunos personajes y un combate de ejemplo que puedes borrar desde la app.
 
+## Manual de usuario
+
+El **personaje** es una ficha reutilizable del catálogo. Al añadirlo a un combate se convierte en **participante**: sus estados se guardan en ese combate, no en el catálogo ni en otros combates.
+
+### Preparar el catálogo
+
+1. En la pantalla inicial, abre **Personajes** y pulsa **Nuevo personaje**.
+2. Escribe el nombre, elige el tipo y, si quieres, añade la URL de una imagen. Pulsa **Guardar**.
+3. Para editar un personaje, selecciónalo en el catálogo. Desde su ficha también puedes pulsar **Borrar personaje**. Si está en uso, la app muestra los combates afectados: quita primero al personaje y a sus réplicas de esos combates.
+
+### Preparar un combate
+
+1. En la pantalla inicial, elige **Crear combate**, escribe un nombre y confirma con **Crear combate**. El tablero se abre al guardarlo. Para retomar uno guardado, entra en **Combates** y selecciona su nombre.
+2. En el tablero, pulsa **+ → Personaje**, elige una ficha del catálogo y pulsa **Añadir**. Un **Comodín** solo puede aparecer una vez por combate. Para un **Extra**, **Secuaz** o **Mano derecha**, indica la **Cantidad de réplicas**: se numeran automáticamente (por ejemplo, «Pirata 1», «Pirata 2»).
+3. Para organizar participantes, pulsa **+ → Grupo**, escribe un nombre y pulsa **Crear grupo**. Usa el **+** del grupo para añadirle personajes del catálogo. Esta acción crea participantes dentro del grupo, no mueve los que ya están en el tablero. Pulsa el nombre del grupo para ver a sus miembros.
+
+### Durante la partida
+
+1. Abre la ficha de un participante, directamente en el tablero o desde su grupo. Marca o desmarca los estados que correspondan y pulsa **Guardar estados**. Puedes combinar varios, como **Espera** y **Vulnerable**.
+2. Si marcas **Herido**, elige un valor entre `0` y `-3`. Para dejar al participante **Sano**, desmarca todos los estados y guarda. **Herido 0** sigue siendo un estado activo.
+3. Para dar un nombre propio a una réplica, edita **Nombre propio (opcional)** en su ficha y pulsa **Guardar nombre**. Esto no renombra el personaje del catálogo ni ninguna otra réplica.
+
+### Quitar participantes o borrar un combate
+
+- Usa el botón **−** de la ficha de un participante y confirma para quitarlo del combate. El personaje sigue en el catálogo.
+- El botón **−** de un grupo borra el grupo **y quita a todos sus miembros del combate**. Si solo quieres quitar a uno, abre el grupo y usa el botón **−** de su ficha.
+- En la vista del combate, pulsa **Renombrar** para cambiar su nombre o **Borrar combate** para eliminarlo. Al confirmar el borrado se pierden sus grupos, participantes y estados, pero no los personajes del catálogo.
+
+La app registra estados; el orden de iniciativa, los turnos, el daño y los bennies se gestionan fuera de ella.
+
 ## Compartir el proyecto o llevarte tus datos
 
 - **Para que otra persona empiece de cero:** envíale un ZIP del código, con `package.json`, `package-lock.json`, `client`, `server`, `scripts` y este README. Excluye `node_modules`, `client/dist`, `.env` y cualquier base SQLite (`*.sqlite` y sus archivos auxiliares, si los hay). En el otro equipo se sigue la primera instalación.
