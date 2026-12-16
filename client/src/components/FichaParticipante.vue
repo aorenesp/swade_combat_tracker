@@ -5,7 +5,7 @@ import { VCard, VCardText } from "vuetify/components/VCard";
 import { VChip } from "vuetify/components/VChip";
 import { VIcon } from "vuetify/components/VIcon";
 import { etiquetasEstado } from "../participantes/estados.js";
-import { tiposPersonaje } from "../personajes/tipos.js";
+import IconoTipoPersonaje from "./IconoTipoPersonaje.vue";
 
 defineProps({
   participante: { type: Object, required: true },
@@ -32,16 +32,16 @@ defineEmits(["abrir", "quitar"]);
         <VIcon v-else icon="mdi-account" />
       </VAvatar>
       <div class="flex-grow-1 ficha-cuerpo">
-        <button
-          type="button"
-          class="ficha-nombre text-start text-subtitle-1 font-weight-medium"
-          :disabled="deshabilitado"
-          @click="$emit('abrir')"
-        >
-          {{ nombre }}
-        </button>
-        <div v-if="personaje" class="text-body-2 mb-2">
-          {{ tiposPersonaje[personaje.tipo] }}
+        <div class="d-flex align-center ga-2 mb-2">
+          <IconoTipoPersonaje :tipo="personaje?.tipo" size="32" />
+          <button
+            type="button"
+            class="ficha-nombre text-start text-subtitle-1 font-weight-medium"
+            :disabled="deshabilitado"
+            @click="$emit('abrir')"
+          >
+            {{ nombre }}
+          </button>
         </div>
         <div class="d-flex flex-wrap ga-1">
           <VChip v-if="!participante.estados.length" size="small">Sano</VChip>
@@ -76,7 +76,8 @@ defineEmits(["abrir", "quitar"]);
 }
 .ficha-nombre {
   min-height: 44px;
-  width: 100%;
+  flex: 1;
+  min-width: 0;
   overflow-wrap: anywhere;
 }
 </style>

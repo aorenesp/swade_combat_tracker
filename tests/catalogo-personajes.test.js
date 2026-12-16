@@ -25,7 +25,9 @@ const personaje = {
 function montarFormulario(props) {
   return mount(FormularioPersonaje, {
     props,
-    global: { stubs: { VBtn: boton, VTextField: campo, VSelect: campo } },
+    global: {
+      stubs: { VBtn: boton, VTextField: campo, VIcon: true },
+    },
   });
 }
 
@@ -63,7 +65,7 @@ describe("Formulario de personaje", () => {
 
   it("actualiza la vista previa al editar la URL y se recupera de una imagen rota", async () => {
     const vista = montarFormulario();
-    const campoImagen = vista.findAll("input")[2];
+    const campoImagen = vista.findAll("input")[1];
     const url = "https://example.test/retrato.png";
     expect(vista.find("img").exists()).toBe(false);
     await campoImagen.setValue(` ${url} `);
@@ -85,7 +87,8 @@ describe("Formulario de personaje", () => {
     await vista.get("form").trigger("submit");
     expect(vista.emitted("guardar")).toBeUndefined();
     await campos[0].setValue("  Pirata  ");
-    await campos[1].setValue("extra");
+    await pulsar(vista, "Extra");
+    expect(vista.get('[aria-checked="true"]').text()).toBe("Extra");
     await vista.get("form").trigger("submit");
     expect(vista.emitted("guardar")).toEqual([
       [{ nombre: "Pirata", tipo: "extra", imagenUrl: null }],

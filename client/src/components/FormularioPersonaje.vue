@@ -1,9 +1,9 @@
 <script setup>
 import { computed, ref, watch } from "vue";
 import { VBtn } from "vuetify/components/VBtn";
-import { VSelect } from "vuetify/components/VSelect";
+import { VIcon } from "vuetify/components/VIcon";
 import { VTextField } from "vuetify/components/VTextField";
-import { tiposPersonaje } from "../personajes/tipos.js";
+import { iconosTipoPersonaje, tiposPersonaje } from "../personajes/tipos.js";
 
 const props = defineProps({ personaje: Object, guardando: Boolean });
 const emit = defineEmits(["guardar"]);
@@ -15,6 +15,7 @@ const errorImagen = ref(false);
 const tipos = Object.entries(tiposPersonaje).map(([value, title]) => ({
   value,
   title,
+  icono: iconosTipoPersonaje[value],
 }));
 
 watch(urlVistaPrevia, () => {
@@ -40,13 +41,29 @@ function guardar() {
       required
       :disabled="guardando"
     />
-    <VSelect
-      v-model="tipo"
-      label="Tipo"
-      :items="tipos"
+    <div
+      role="radiogroup"
+      aria-label="Tipo"
       aria-required="true"
-      :disabled="guardando"
-    />
+      class="d-flex flex-wrap ga-2 mb-4"
+    >
+      <VBtn
+        v-for="opcion in tipos"
+        :key="opcion.value"
+        stacked
+        role="radio"
+        :aria-checked="tipo === opcion.value"
+        :color="tipo === opcion.value ? 'primary' : undefined"
+        :variant="tipo === opcion.value ? 'flat' : 'outlined'"
+        min-width="96"
+        height="72"
+        :disabled="guardando"
+        @click="tipo = opcion.value"
+      >
+        <VIcon :icon="opcion.icono" size="28" />
+        {{ opcion.title }}
+      </VBtn>
+    </div>
     <VTextField
       v-model="imagenUrl"
       label="URL de imagen (opcional)"

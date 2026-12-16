@@ -6,7 +6,7 @@ import { VList, VListItem } from "vuetify/components/VList";
 import { listarPersonajes } from "../api/personajes.js";
 import ExportarPersonajes from "../components/ExportarPersonajes.vue";
 import ImportarPersonajes from "../components/ImportarPersonajes.vue";
-import { tiposPersonaje } from "../personajes/tipos.js";
+import IconoTipoPersonaje from "../components/IconoTipoPersonaje.vue";
 
 const personajes = ref([]);
 const cargando = ref(true);
@@ -73,9 +73,12 @@ onMounted(cargar);
       :key="personaje.id"
       :to="`/personajes/${personaje.id}`"
       :title="personaje.nombre"
-      :subtitle="tiposPersonaje[personaje.tipo]"
       append-icon="mdi-chevron-right"
       min-height="56"
-    />
+    >
+      <template #prepend>
+        <IconoTipoPersonaje :tipo="personaje.tipo" class="me-4" />
+      </template>
+    </VListItem>
   </VList>
 </template>

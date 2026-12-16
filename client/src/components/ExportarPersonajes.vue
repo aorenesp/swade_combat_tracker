@@ -6,7 +6,7 @@ import { VCard, VCardActions, VCardText } from "vuetify/components/VCard";
 import { VCheckbox } from "vuetify/components/VCheckbox";
 import { VDialog } from "vuetify/components/VDialog";
 import { exportarPersonajes } from "../api/personajes.js";
-import { tiposPersonaje } from "../personajes/tipos.js";
+import IconoTipoPersonaje from "./IconoTipoPersonaje.vue";
 
 const props = defineProps({ personajes: Array, deshabilitado: Boolean });
 const abierto = ref(false);
@@ -82,10 +82,14 @@ async function descargar() {
           :key="personaje.id"
           v-model="seleccion"
           :value="personaje.id"
-          :label="`${personaje.nombre} (${tiposPersonaje[personaje.tipo]})`"
           :disabled="ocupado"
           hide-details
-        />
+        >
+          <template #label>
+            <IconoTipoPersonaje :tipo="personaje.tipo" size="28" class="me-2" />
+            {{ personaje.nombre }}
+          </template>
+        </VCheckbox>
       </VCardText>
       <VCardActions class="flex-wrap">
         <VBtn min-height="44" :disabled="ocupado" @click="abierto = false"

@@ -13,7 +13,7 @@ import {
   confirmarImportacion,
   previsualizarImportacion,
 } from "../api/personajes.js";
-import { tiposPersonaje } from "../personajes/tipos.js";
+import IconoTipoPersonaje from "./IconoTipoPersonaje.vue";
 
 const props = defineProps({ personajes: Array, deshabilitado: Boolean });
 const emit = defineEmits(["actualizar"]);
@@ -176,14 +176,12 @@ async function confirmar() {
             class="border-b py-3 text-break"
           >
             <div class="d-flex flex-wrap align-center ga-2">
+              <IconoTipoPersonaje :tipo="fila.tipo" size="28" />
               <strong>{{
                 typeof fila.nombre === "string" && fila.nombre.trim()
                   ? fila.nombre
                   : "Sin nombre"
               }}</strong>
-              <span v-if="tiposPersonaje[fila.tipo]">{{
-                tiposPersonaje[fila.tipo]
-              }}</span>
               <VChip
                 size="small"
                 :color="

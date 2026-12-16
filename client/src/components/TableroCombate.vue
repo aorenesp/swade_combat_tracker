@@ -17,6 +17,7 @@ import {
 } from "../api/participantes.js";
 import { listarPersonajes } from "../api/personajes.js";
 import FichaParticipante from "./FichaParticipante.vue";
+import IconoTipoPersonaje from "./IconoTipoPersonaje.vue";
 import SelectorEstados from "./SelectorEstados.vue";
 
 const props = defineProps({ combate: { type: Object, required: true } });
@@ -290,9 +291,18 @@ async function confirmar() {
     >
       <VCard
         v-if="dialogo"
-        :title="dialogo === 'ficha' ? nombreDe(objetivo) : titulos[dialogo]"
+        :title="dialogo === 'ficha' ? undefined : titulos[dialogo]"
         class="text-break"
       >
+        <template v-if="dialogo === 'ficha'" #title>
+          <div class="d-flex align-center ga-3">
+            <IconoTipoPersonaje
+              :tipo="porId.get(objetivo.personaje_id)?.tipo"
+              size="40"
+            />
+            <span class="text-wrap">{{ nombreDe(objetivo) }}</span>
+          </div>
+        </template>
         <VCardActions v-if="dialogo === 'elegir'" class="flex-wrap">
           <VBtn min-height="44" @click="abrir('personaje')">Personaje</VBtn>
           <VBtn min-height="44" @click="abrir('grupo')">Grupo</VBtn>

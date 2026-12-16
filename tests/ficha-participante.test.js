@@ -23,6 +23,7 @@ describe("Ficha de participante", () => {
           VCardText: contenedor,
           VChip: contenedor,
           VIcon: true,
+          VTooltip: contenedor,
           VBtn: { template: "<button />" },
         },
       },
