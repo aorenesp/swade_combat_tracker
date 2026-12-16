@@ -10,3 +10,10 @@ export const etiquetasEstado = {
   inmovilizado: "Inmovilizado",
   en_el_suelo: "En el suelo",
 };
+
+// Solo presentación; los estados sin entrada conservan el color neutro.
+export const coloresEstado = {
+  sano: "success",
+  incapacitado: "error",
+  herido: "orange",
+};

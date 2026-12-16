@@ -26,3 +26,18 @@ Cambio solo visual. Los estados guardados y la API no cambian: `herido` sigue si
 - Herido se muestra como cuatro chips (Herido 0, -1, -2 y -3) excluyentes: pulsar uno desactiva el anterior y pulsar el activo quita la herida. El desplegable "Valor de Herido" desaparece.
 - Los chips miden al menos 44 px de alto y se reparten en varias líneas.
 - No se añaden dependencias.
+
+## 2026-12-16: colores de estado en la ficha del participante
+
+Cambio solo visual. No cambian datos ni API.
+
+| Estado        | Color                  |
+| ------------- | ---------------------- |
+| Sano          | Verde (`success`)      |
+| Incapacitado  | Rojo (`error`)         |
+| Herido        | Naranja (`orange`)     |
+| Resto         | Neutro, como hasta ahora |
+
+- Los colores se definen en `coloresEstado` (`client/src/participantes/estados.js`) y se aplican a los chips de `FichaParticipante`, con relleno sólido para leerlos de un vistazo.
+- Herido usa el mismo naranja para todos sus valores (0, -1, -2 y -3).
+- No se añaden dependencias.

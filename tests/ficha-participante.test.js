@@ -40,6 +40,14 @@ describe("Ficha de participante", () => {
     expect(vista.emitted("quitar")).toHaveLength(1);
     await vista.setProps({ participante: { estados: [] } });
     expect(vista.text()).toContain("Sano");
+    expect(vista.html()).toContain('color="success"');
+    await vista.setProps({
+      participante: {
+        estados: [{ estado: "incapacitado" }, { estado: "espera" }],
+      },
+    });
+    expect(vista.html()).toContain('color="error"');
+    expect(vista.html()).not.toContain('color="success"');
   });
 });
 

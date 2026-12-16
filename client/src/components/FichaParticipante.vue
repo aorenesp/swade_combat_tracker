@@ -4,7 +4,7 @@ import { VBtn } from "vuetify/components/VBtn";
 import { VCard, VCardText } from "vuetify/components/VCard";
 import { VChip } from "vuetify/components/VChip";
 import { VIcon } from "vuetify/components/VIcon";
-import { etiquetasEstado } from "../participantes/estados.js";
+import { coloresEstado, etiquetasEstado } from "../participantes/estados.js";
 import IconoTipoPersonaje from "./IconoTipoPersonaje.vue";
 
 defineProps({
@@ -44,11 +44,19 @@ defineEmits(["abrir", "quitar"]);
           </button>
         </div>
         <div class="d-flex flex-wrap ga-1">
-          <VChip v-if="!participante.estados.length" size="small">Sano</VChip>
+          <VChip
+            v-if="!participante.estados.length"
+            size="small"
+            :color="coloresEstado.sano"
+            variant="flat"
+            >Sano</VChip
+          >
           <VChip
             v-for="estado in participante.estados"
             :key="estado.estado"
             size="small"
+            :color="coloresEstado[estado.estado]"
+            :variant="coloresEstado[estado.estado] ? 'flat' : 'tonal'"
           >
             {{ etiquetasEstado[estado.estado]
             }}{{ estado.estado === "herido" ? ` ${estado.valor}` : "" }}
