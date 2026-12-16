@@ -66,8 +66,7 @@ Lo mantiene el agente `combate-dev`: marca cada tarea al completarla. Las reglas
 - [ ] Comprobación en el navegador, en combate nuevo y en el existente migrado.
 
 ## Hito 10: Guardado de estados al pulsar
-- [ ] Eliminar los botones "Guardar estados" y "Cancelar" de la ventana de estados; cerrar la ventana no descarta nada.
-- [ ] Cada toque aplica el cambio en la interfaz al instante.
+- [ ] Eliminar los botones "Guardar estados" y "Cancelar" de la ventana de estados; cerrar la ventana no descarta nada.- [x] Sustituir "Cerrar" por un botón "Volver" siempre visible en la ficha: cierra la ficha o, si se llegó desde un adversario, es "Volver a [nombre]".- [ ] Cada toque aplica el cambio en la interfaz al instante.
 - [ ] Cola de guardado: una petición cada vez; los toques durante una petición en curso se resumen en el estado más reciente.
 - [ ] Si una petición falla: releer el estado del servidor, mostrarlo y mostrar un aviso breve.
 - [ ] "Herido" guarda cada valor al pulsarlo.
